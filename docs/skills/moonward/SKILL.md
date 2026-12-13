@@ -149,3 +149,4 @@ fn call_backend(limiter : @moonward.Limiter, now : Int64, done_at : Int64) -> Bo
 - The draws are yours to supply, so a test replays an exact sequence; in production pass a uniform random number.
 - The shedder refuses only when the CPU is hot and more calls are in flight than the server has shown it can finish; pass the CPU use in thousandths to each `allow`.
 - A `Deadline` started with `Deadline::start(span, now)` answers `remaining(now)` and `expired(now)`; pass the remainder on to the next call rather than starting a fresh one.
+- Use `ErrorClass` (`Refused` | `Exceeded` | `Broken`) and `ErrorClassified` with `Backoff::retry` and `Breaker::call_classified` so caller errors (`Refused`) stop immediately without tripping the breaker while transient failures (`Broken`) trigger backoff and circuit breaking.

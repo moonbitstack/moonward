@@ -3,6 +3,7 @@ package "moonbitstack/moonward"
 
 import {
   "moonbitlang/core/debug",
+  "moonbitlang/core/json",
   "moonbitstack/moondate",
 }
 
@@ -25,9 +26,11 @@ pub let vegas : Vegas
 
 // Errors
 pub(all) suberror Unavailable
+pub fn Unavailable::error_class(Self) -> ErrorClass
 pub fn Unavailable::output(Self, &Logger) -> Unit
 pub fn Unavailable::to_string(Self) -> String
 pub impl Show for Unavailable
+pub impl ErrorClassified for Unavailable
 
 // Types and methods
 #derive(Eq, @debug.Debug)
@@ -57,6 +60,7 @@ pub fn Backoff::equal(Self, Self) -> Bool
 pub fn Backoff::more(Self, Int32) -> Bool
 pub fn Backoff::new(base? : @moondate.Span, factor? : Double, cap? : @moondate.Span, attempts? : Int32, jitter? : Jitter) -> Self
 pub fn Backoff::not_equal(Self, Self) -> Bool
+pub fn[T] Backoff::retry(Self, (Int32) -> T raise, (Error) -> ErrorClass, sleep? : (@moondate.Span) -> Unit, random? : (Int32) -> Double) -> T raise
 pub fn Backoff::schedule(Self, randoms? : ArrayView[Double]) -> Array[@moondate.Span]
 pub fn Backoff::to_repr(Self) -> @debug.Repr
 
@@ -67,6 +71,7 @@ pub struct Breaker {
 }
 pub fn Breaker::allow(Self, Int64, Double) -> Promise?
 pub fn[T] Breaker::call(Self, () -> Int64, Double, () -> T raise, acceptable? : (Error) -> Bool, fallback? : (Error) -> T raise) -> T raise
+pub fn[T] Breaker::call_classified(Self, () -> Int64, Double, () -> T raise, (Error) -> ErrorClass, fallback? : (Error) -> T raise) -> T raise
 pub fn Breaker::new(sre? : Sre, now? : Int64) -> Self
 pub fn Breaker::ratio(Self, Int64) -> Double
 
@@ -109,6 +114,28 @@ pub struct Deadline {
 pub fn Deadline::expired(Self, Int64) -> Bool
 pub fn Deadline::remaining(Self, Int64) -> @moondate.Span?
 pub fn Deadline::start(@moondate.Span, Int64) -> Self
+
+#derive(Compare, Eq, Hash, @debug.Debug)
+pub(all) enum ErrorClass {
+  Refused
+  Exceeded
+  Broken
+}
+pub fn ErrorClass::acceptable(Self) -> Bool
+pub fn ErrorClass::grpc_code(Self) -> Int32
+pub fn ErrorClass::http_status(Self) -> Int32
+pub fn ErrorClass::join(Self, Self) -> Self
+pub fn ErrorClass::of_grpc_code(Int32) -> Self
+pub fn ErrorClass::of_http_status(Int32) -> Self
+pub fn ErrorClass::output(Self, &Logger) -> Unit
+pub fn ErrorClass::should_retry(Self) -> Bool
+pub fn ErrorClass::to_json(Self) -> @json.Json
+pub fn ErrorClass::to_string(Self) -> String
+pub fn ErrorClass::triggers_backpressure(Self) -> Bool
+pub fn ErrorClass::trips_breaker(Self) -> Bool
+pub impl Show for ErrorClass
+pub impl @json.FromJson for ErrorClass
+pub impl @json.ToJson for ErrorClass
 
 pub struct Gate {
   limit : Int32
@@ -416,6 +443,10 @@ pub fn[B] Window::width(Self[B]) -> @moondate.Span
 pub(open) trait Adapt {
   fn limit(Self) -> Int32
   fn sample(Self, Sample) -> Unit
+}
+
+pub(open) trait ErrorClassified {
+  fn error_class(Self) -> ErrorClass
 }
 
 pub(open) trait Permit {

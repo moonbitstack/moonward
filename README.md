@@ -33,7 +33,8 @@ Twelve types that answer one question each: should this call go ahead.
 | **`Gate`** | Is there room right now? | `held` has reached `limit` — it never asks what time it is |
 | **`Chained`** | Does the call get past every limiter in a row? | any of them refuses; what the others gave is given back |
 | **`Partitioned`** | Is this caller within its own allowance? | the limiter kept for its key refuses |
-| **`Backoff`** | When to try again, and how long first? | `more(attempts)` is false |
+| **`Backoff`** | When to try again, and how long first? | `more(attempts)` is false, or `ErrorClass` is `Refused` |
+| **`ErrorClass`** | Should a failure retry, backpressure, or trip the breaker? | `Refused` never retries (`400`); `Exceeded` backpressures (`429`); `Broken` trips breaker (`503`) |
 | **`Deadline`** | How much of the budget is left? | `expired` is true |
 | **`Window`** | What does the rolling window hold? | never; it is the array of buckets the others read |
 

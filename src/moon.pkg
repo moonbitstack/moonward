@@ -12,5 +12,6 @@
 // wait within a fraction of the ceiling, which is the one to reach for when the
 // schedule is fixed.
 import {
+  "moonbitlang/core/json",
   "moonbitstack/moondate",
 }
