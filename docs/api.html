@@ -36,7 +36,7 @@
     <a class="rail__git" href="https://github.com/moonbitstack/moonward" aria-label="Repository on GitHub">
       <svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82a7.4 7.4 0 0 1 2-.27c.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A7.995 7.995 0 0 0 16 8c0-4.42-3.58-8-8-8Z"/></svg>
     </a>
-    <span class="rail__ver">v0.3.2</span>
+    <span class="rail__ver">v0.3.3</span>
   </div>
 </nav>
 
@@ -121,6 +121,12 @@ drop ×= (size - working) / size</pre>
   <div class="fn__doc"><p><code>f</code> through the breaker, which is go-zero's <code>Do</code> and its siblings in one call.</p>
 <p>A refusal raises <a class="ref" href="#Unavailable"><code>Unavailable</code></a>, or answers with <code>fallback</code> when one is given. An error from <code>f</code> is raised as it came, and counts against the breaker unless <code>acceptable</code> says it is the caller's business rather than the service's: a not found, a validation error.</p></div>
   <table class="params"><thead><tr><th>parameter</th><th>type</th><th>default</th><th>what it is</th></tr></thead><tbody><tr><td class="pname"><code>now</code></td><td class="ptype"><code>() -&gt; Int64</code></td><td class="pdef">—</td><td class="pdoc">the caller's clock, in nanoseconds; read before the call and again after it</td></tr><tr><td class="pname"><code>roll</code></td><td class="ptype"><code>Double</code></td><td class="pdef">—</td><td class="pdoc">a draw from <code>[0, 1)</code></td></tr><tr><td class="pname"><code>f</code></td><td class="ptype"><code>() -&gt; T raise</code></td><td class="pdef">—</td><td class="pdoc">the call</td></tr><tr><td class="pname"><code>acceptable?</code></td><td class="ptype"><code>(Error) -&gt; Bool</code></td><td class="pdef">—</td><td class="pdoc"></td></tr><tr><td class="pname"><code>fallback?</code></td><td class="ptype"><code>(Error) -&gt; T raise</code></td><td class="pdef">—</td><td class="pdoc"></td></tr><tr><td class="pname"><code>acceptable</code></td><td class="ptype">—</td><td class="pdef">—</td><td class="pdoc">which errors count as a success; none unless given</td></tr><tr><td class="pname"><code>fallback</code></td><td class="ptype">—</td><td class="pdef">—</td><td class="pdoc">the answer when the breaker refuses; <a class="ref" href="#Unavailable"><code>Unavailable</code></a> is raised unless given</td></tr></tbody></table>
+</article>
+
+<article class="fn" id="Breaker-call_classified" data-name="breaker::call_classified">
+  <div class="fn__sig"><code><span class="kw">pub</span> <span class="kw">fn</span>[<span class="ty">T</span>] <span class="ty">Breaker</span>::call_classified(self : <span class="ty">Breaker</span>,&#8203; now : () -&gt; <span class="ty">Int64</span>,&#8203; roll : <span class="ty">Double</span>,&#8203; op : () -&gt; <span class="ty">T</span> raise,&#8203; classify : (<span class="ty">Error</span>) -&gt; <span class="ty">ErrorClass</span>,&#8203; fallback? : (<span class="ty">Error</span>) -&gt; <span class="ty">T</span> raise) -&gt; <span class="ty">T</span> raise</code></div>
+  <div class="fn__doc"><p>Run <code>op</code> through the <code>Breaker</code>, treating only <code>Broken</code> errors as breaker failures while letting <code>Refused</code> and <code>Exceeded</code> pass without tripping.</p></div>
+  <table class="params"><thead><tr><th>parameter</th><th>type</th><th>default</th><th>what it is</th></tr></thead><tbody><tr><td class="pname"><code>now</code></td><td class="ptype"><code>() -&gt; Int64</code></td><td class="pdef">—</td><td class="pdoc"></td></tr><tr><td class="pname"><code>roll</code></td><td class="ptype"><code>Double</code></td><td class="pdef">—</td><td class="pdoc"></td></tr><tr><td class="pname"><code>op</code></td><td class="ptype"><code>() -&gt; T raise</code></td><td class="pdef">—</td><td class="pdoc"></td></tr><tr><td class="pname"><code>classify</code></td><td class="ptype"><code>(Error) -&gt; ErrorClass</code></td><td class="pdef">—</td><td class="pdoc"></td></tr><tr><td class="pname"><code>fallback?</code></td><td class="ptype"><code>(Error) -&gt; T raise</code></td><td class="pdef">—</td><td class="pdoc"></td></tr></tbody></table>
 </article>
 
 <article class="fn" id="Breaker-new" data-name="breaker::new">
@@ -533,6 +539,13 @@ drop ×= (size - working) / size</pre>
   <table class="params"><thead><tr><th>parameter</th><th>type</th><th>default</th><th>what it is</th></tr></thead><tbody><tr><td class="pname"><code>base</code><i class="lab">~</i></td><td class="ptype"><code>@moondate.Span</code></td><td class="pdef"><code class="dflt">backoff.base</code></td><td class="pdoc">the wait before the first retry, <code>100 ms</code> in the preset</td></tr><tr><td class="pname"><code>factor</code><i class="lab">~</i></td><td class="ptype"><code>Double</code></td><td class="pdef"><code class="dflt">backoff.factor</code></td><td class="pdoc">what each wait is multiplied by, <code>2.0</code> in the preset</td></tr><tr><td class="pname"><code>cap</code><i class="lab">~</i></td><td class="ptype"><code>@moondate.Span</code></td><td class="pdef"><code class="dflt">backoff.cap</code></td><td class="pdoc">the ceiling that multiplication is held to, <code>1 s</code> in the preset</td></tr><tr><td class="pname"><code>attempts</code><i class="lab">~</i></td><td class="ptype"><code>Int32</code></td><td class="pdef"><code class="dflt">backoff.attempts</code></td><td class="pdoc">calls allowed in total, the first one included; <code>3</code> in the preset</td></tr><tr><td class="pname"><code>jitter</code><i class="lab">~</i></td><td class="ptype"><code>Jitter</code></td><td class="pdef"><code class="dflt">backoff.jitter</code></td><td class="pdoc">how much of that schedule is randomised, <code>Spread(0.2)</code> in the preset</td></tr></tbody></table>
 </article>
 
+<article class="fn" id="Backoff-retry" data-name="backoff::retry">
+  <div class="fn__sig"><code><span class="kw">pub</span> <span class="kw">fn</span>[<span class="ty">T</span>] <span class="ty">Backoff</span>::retry(self : <span class="ty">Backoff</span>,&#8203; op : (<span class="ty">Int32</span>) -&gt; <span class="ty">T</span> raise,&#8203; classify : (<span class="ty">Error</span>) -&gt; <span class="ty">ErrorClass</span>,&#8203; sleep~ : (<span class="ty">@moondate.<span class="ty">Span</span></span>) -&gt; <span class="ty">Unit</span> = <span class="kw">fn</span>(_)</code></div>
+  <div class="fn__doc"><p>Run <code>op</code> with deterministic <code>Backoff</code> retries governed by <code>classify</code>.</p>
+<p>Stops immediately without sleeping when <code>classify(err).should_retry()</code> is false or when <code>self.more(attempt)</code> is false.</p></div>
+  <table class="params"><thead><tr><th>parameter</th><th>type</th><th>default</th><th>what it is</th></tr></thead><tbody><tr><td class="pname"><code>op</code></td><td class="ptype"><code>(Int32) -&gt; T raise</code></td><td class="pdef">—</td><td class="pdoc"></td></tr><tr><td class="pname"><code>classify</code></td><td class="ptype"><code>(Error) -&gt; ErrorClass</code></td><td class="pdef">—</td><td class="pdoc"></td></tr><tr><td class="pname"><code>sleep</code><i class="lab">~</i></td><td class="ptype"><code>(@moondate.Span) -&gt; Unit</code></td><td class="pdef"><code class="dflt">fn(_</code></td><td class="pdoc"></td></tr></tbody></table>
+</article>
+
 <article class="fn" id="Backoff-schedule" data-name="backoff::schedule">
   <div class="fn__sig"><code><span class="kw">pub</span> <span class="kw">fn</span> <span class="ty">Backoff</span>::schedule(self : <span class="ty">Backoff</span>,&#8203; randoms~ : <span class="ty">ArrayView</span>[<span class="ty">Double</span>] = [][:]) -&gt; <span class="ty">Array</span>[<span class="ty">@moondate.<span class="ty">Span</span></span>]</code></div>
   <div class="fn__doc"><p>Every delay a run of retries would wait, for a caller that wants the whole sequence rather than one step — a test, or a log line explaining a plan.</p>
@@ -767,6 +780,91 @@ drop ×= (size - working) / size</pre>
 <div class="api__doc"><p>What one event gets from a <a class="ref" href="#Period"><code>Period</code></a>: where the quota stands after it, and the state to keep.</p></div>
 <table class="params"><thead><tr><th>field</th><th>type</th><th>what it is</th></tr></thead><tbody><tr><td class="pname"><code>quota</code></td><td class="ptype"><code>Quota</code></td><td class="pdoc">Under, on or past the quota once this event is counted.</td></tr><tr><td class="pname"><code>state</code></td><td class="ptype"><code>Usage</code></td><td class="pdoc">The state to keep, whatever the quota says.</td></tr></tbody></table>
 </article>
+<article class="api" id="ErrorClass" data-name="errorclass">
+<header class="api__head">
+  <h3 class="api__name">ErrorClass</h3>
+  <span class="chip chip--kind">enum</span>
+  
+</header>
+<div class="api__doc"><p>Tri-state error classification algebra unifying retries, backpressure, circuit breaking, and gateway status mapping across MoonStack.</p>
+<p>The ordering <code>Refused &lt; Exceeded &lt; Broken</code> forms an upper-semilattice under <a class="ref" href="#ErrorClass::join"><code>ErrorClass::join</code></a>:</p>
+<ul><li><code>Refused</code> : caller/contract error; never retry, never trip breaker (<code>400</code>, gRPC <code>3</code>).</li><li><code>Exceeded</code>: quota/rate/concurrency limit; backpressure + retryable (<code>429</code>, gRPC <code>8</code>).</li><li><code>Broken</code> : transient I/O or backend failure; trip breaker + retryable (<code>503</code>, gRPC <code>14</code>).</li></ul></div>
+<ul class="variants"><li><code>Refused</code></li><li><code>Exceeded</code></li><li><code>Broken</code></li><li><code>pub impl Show for ErrorClass</code></li><li><code>pub impl @json.FromJson for ErrorClass</code></li><li><code>pub impl @json.ToJson for ErrorClass</code></li></ul>
+<div class="fns">
+
+<article class="fn" id="ErrorClass-acceptable" data-name="errorclass::acceptable">
+  <div class="fn__sig"><code><span class="kw">pub</span> <span class="kw">fn</span> <span class="ty">ErrorClass</span>::acceptable(self : <span class="ty">ErrorClass</span>) -&gt; <span class="ty">Bool</span></code></div>
+  <div class="fn__doc"><p>Complement of <a class="ref" href="#ErrorClass::trips_breaker"><code>ErrorClass::trips_breaker</code></a>, ready for <code>Breaker::call</code>.</p></div>
+  
+</article>
+
+<article class="fn" id="ErrorClass-grpc_code" data-name="errorclass::grpc_code">
+  <div class="fn__sig"><code><span class="kw">pub</span> <span class="kw">fn</span> <span class="ty">ErrorClass</span>::grpc_code(self : <span class="ty">ErrorClass</span>) -&gt; <span class="ty">Int32</span></code></div>
+  <div class="fn__doc"><p>Canonical gRPC status code (<code>INVALID_ARGUMENT=3</code>, <code>RESOURCE_EXHAUSTED=8</code>, <code>UNAVAILABLE=14</code>) for an <code>ErrorClass</code>.</p></div>
+  
+</article>
+
+<article class="fn" id="ErrorClass-http_status" data-name="errorclass::http_status">
+  <div class="fn__sig"><code><span class="kw">pub</span> <span class="kw">fn</span> <span class="ty">ErrorClass</span>::http_status(self : <span class="ty">ErrorClass</span>) -&gt; <span class="ty">Int32</span></code></div>
+  <div class="fn__doc"><p>Canonical HTTP status code for an <code>ErrorClass</code>.</p></div>
+  
+</article>
+
+<article class="fn" id="ErrorClass-join" data-name="errorclass::join">
+  <div class="fn__sig"><code><span class="kw">pub</span> <span class="kw">fn</span> <span class="ty">ErrorClass</span>::join(self : <span class="ty">ErrorClass</span>,&#8203; other : <span class="ty">ErrorClass</span>) -&gt; <span class="ty">ErrorClass</span></code></div>
+  <div class="fn__doc"><p>Upper-semilattice join (<code>Broken</code> &gt; <code>Exceeded</code> &gt; <code>Refused</code>).</p></div>
+  <table class="params"><thead><tr><th>parameter</th><th>type</th><th>default</th><th>what it is</th></tr></thead><tbody><tr><td class="pname"><code>other</code></td><td class="ptype"><code>ErrorClass</code></td><td class="pdef">—</td><td class="pdoc"></td></tr></tbody></table>
+</article>
+
+<article class="fn" id="ErrorClass-of_grpc_code" data-name="errorclass::of_grpc_code">
+  <div class="fn__sig"><code><span class="kw">pub</span> <span class="kw">fn</span> <span class="ty">ErrorClass</span>::of_grpc_code(code : <span class="ty">Int32</span>) -&gt; <span class="ty">ErrorClass</span></code></div>
+  <div class="fn__doc"><p>Map a gRPC status code to <code>ErrorClass</code>.</p></div>
+  <table class="params"><thead><tr><th>parameter</th><th>type</th><th>default</th><th>what it is</th></tr></thead><tbody><tr><td class="pname"><code>code</code></td><td class="ptype"><code>Int32</code></td><td class="pdef">—</td><td class="pdoc"></td></tr></tbody></table>
+</article>
+
+<article class="fn" id="ErrorClass-of_http_status" data-name="errorclass::of_http_status">
+  <div class="fn__sig"><code><span class="kw">pub</span> <span class="kw">fn</span> <span class="ty">ErrorClass</span>::of_http_status(code : <span class="ty">Int32</span>) -&gt; <span class="ty">ErrorClass</span></code></div>
+  <div class="fn__doc"><p>Map an HTTP status code to <code>ErrorClass</code>.</p></div>
+  <table class="params"><thead><tr><th>parameter</th><th>type</th><th>default</th><th>what it is</th></tr></thead><tbody><tr><td class="pname"><code>code</code></td><td class="ptype"><code>Int32</code></td><td class="pdef">—</td><td class="pdoc"></td></tr></tbody></table>
+</article>
+
+<article class="fn" id="ErrorClass-output" data-name="errorclass::output">
+  <div class="fn__sig"><code><span class="ty">ErrorClass</span>::output(… ) -&gt; ?</code></div>
+  
+  <table class="params"><thead><tr><th>parameter</th><th>type</th><th>default</th><th>what it is</th></tr></thead><tbody><tr><td class="pname"><code>…</code></td><td class="ptype"><code></code></td><td class="pdef">—</td><td class="pdoc"></td></tr></tbody></table>
+</article>
+
+<article class="fn" id="ErrorClass-should_retry" data-name="errorclass::should_retry">
+  <div class="fn__sig"><code><span class="kw">pub</span> <span class="kw">fn</span> <span class="ty">ErrorClass</span>::should_retry(self : <span class="ty">ErrorClass</span>) -&gt; <span class="ty">Bool</span></code></div>
+  <div class="fn__doc"><p>Whether an error of this class is safe to retry.</p></div>
+  
+</article>
+
+<article class="fn" id="ErrorClass-to_json" data-name="errorclass::to_json">
+  <div class="fn__sig"><code><span class="ty">ErrorClass</span>::to_json(… ) -&gt; ?</code></div>
+  
+  <table class="params"><thead><tr><th>parameter</th><th>type</th><th>default</th><th>what it is</th></tr></thead><tbody><tr><td class="pname"><code>…</code></td><td class="ptype"><code></code></td><td class="pdef">—</td><td class="pdoc"></td></tr></tbody></table>
+</article>
+
+<article class="fn" id="ErrorClass-to_string" data-name="errorclass::to_string">
+  <div class="fn__sig"><code><span class="ty">ErrorClass</span>::to_string(… ) -&gt; ?</code></div>
+  
+  <table class="params"><thead><tr><th>parameter</th><th>type</th><th>default</th><th>what it is</th></tr></thead><tbody><tr><td class="pname"><code>…</code></td><td class="ptype"><code></code></td><td class="pdef">—</td><td class="pdoc"></td></tr></tbody></table>
+</article>
+
+<article class="fn" id="ErrorClass-triggers_backpressure" data-name="errorclass::triggers_backpressure">
+  <div class="fn__sig"><code><span class="kw">pub</span> <span class="kw">fn</span> <span class="ty">ErrorClass</span>::triggers_backpressure(self : <span class="ty">ErrorClass</span>) -&gt; <span class="ty">Bool</span></code></div>
+  <div class="fn__doc"><p>Whether an error of this class signals downstream overload / backpressure.</p></div>
+  
+</article>
+
+<article class="fn" id="ErrorClass-trips_breaker" data-name="errorclass::trips_breaker">
+  <div class="fn__sig"><code><span class="kw">pub</span> <span class="kw">fn</span> <span class="ty">ErrorClass</span>::trips_breaker(self : <span class="ty">ErrorClass</span>) -&gt; <span class="ty">Bool</span></code></div>
+  <div class="fn__doc"><p>Whether an error of this class counts as a service failure for <code>Breaker</code>.</p></div>
+  
+</article>
+</div>
+</article>
 <article class="api" id="Gradient" data-name="gradient">
 <header class="api__head">
   <h3 class="api__name">Gradient</h3>
@@ -975,7 +1073,7 @@ drop ×= (size - working) / size</pre>
 </div>
 
 <footer class="foot shell">
-  <span>moonward 0.3.2</span>
+  <span>moonward 0.3.3</span>
   <span>Apache-2.0</span>
   <a href="https://github.com/moonbitstack/moonward">GitHub</a>
   <a href="https://mooncakes.io/docs/moonbitstack/moonward">mooncakes</a>
