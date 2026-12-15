@@ -117,6 +117,18 @@ MUTATIONS: list[tuple[str, str, str, str]] = [
         "  if self.rank() <= other.rank() {",
         "ErrorClass::join takes the weaker class instead of the stronger",
     ),
+    (
+        "schedule.mbt",
+        "delay: max_span(a.delay, b.delay),",
+        "delay: min_span(a.delay, b.delay),",
+        "Schedule intersection (&) takes the minimum delay instead of maximum",
+    ),
+    (
+        "schedule.mbt",
+        "{ cont: true, delay: min_span(a.delay, b.delay), output: a.output, }",
+        "{ cont: true, delay: max_span(a.delay, b.delay), output: a.output, }",
+        "Schedule union (|) takes the maximum delay instead of minimum",
+    ),
 ]
 
 

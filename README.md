@@ -34,6 +34,7 @@ Twelve types that answer one question each: should this call go ahead.
 | **`Chained`** | Does the call get past every limiter in a row? | any of them refuses; what the others gave is given back |
 | **`Partitioned`** | Is this caller within its own allowance? | the limiter kept for its key refuses |
 | **`Backoff`** | When to try again, and how long first? | `more(attempts)` is false, or `ErrorClass` is `Refused` |
+| **`Schedule`** | Composable retry/polling lattice (`&`, `\|`, `then`) | `cont` is false (limit, `while_input`, or `max_elapsed` reached) |
 | **`ErrorClass`** | Should a failure retry, backpressure, or trip the breaker? | `Refused` never retries (`400`); `Exceeded` backpressures (`429`); `Broken` trips breaker (`503`) |
 | **`Deadline`** | How much of the budget is left? | `expired` is true |
 | **`Window`** | What does the rolling window hold? | never; it is the array of buckets the others read |
@@ -144,6 +145,20 @@ let both = @moonward.Chained::new([
 ])
 assert_true(per_client.acquire("203.0.113.7", 0L))
 assert_true(both.acquire(0L))
+```
+
+## Composable schedules
+
+`Schedule[In, Out]` turns backoff, jitter, recursion caps, and elapsed budgets into a pure distributive lattice under `&` (both continue, max delay), `|` (either continues, min delay), and `then`:
+
+```moonbit
+let policy = (@moonward.Schedule::recurs(2) &
+  @moonward.Schedule::spaced(@moondate.Span::new(millis=50L))).then(
+  @moonward.Schedule::recurs(2) &
+  @moonward.Schedule::spaced(@moondate.Span::new(millis=200L)),
+)
+let delays = policy.delays([(), (), (), (), ()])
+assert_eq(delays.length(), 4)
 ```
 
 A limiter of your own implements `Permit` and goes into either.

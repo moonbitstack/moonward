@@ -63,6 +63,7 @@ pub fn Backoff::not_equal(Self, Self) -> Bool
 pub fn[T] Backoff::retry(Self, (Int32) -> T raise, (Error) -> ErrorClass, sleep? : (@moondate.Span) -> Unit, random? : (Int32) -> Double) -> T raise
 pub fn Backoff::schedule(Self, randoms? : ArrayView[Double]) -> Array[@moondate.Span]
 pub fn Backoff::to_repr(Self) -> @debug.Repr
+pub fn Backoff::to_schedule(Self) -> Schedule[Unit, Int32]
 
 pub struct Breaker {
   sre : Sre
@@ -114,6 +115,7 @@ pub struct Deadline {
 pub fn Deadline::expired(Self, Int64) -> Bool
 pub fn Deadline::remaining(Self, Int64) -> @moondate.Span?
 pub fn Deadline::start(@moondate.Span, Int64) -> Self
+pub fn Deadline::to_schedule(Self) -> Schedule[Unit, Int64]
 
 #derive(Compare, Eq, Hash, @debug.Debug)
 pub(all) enum ErrorClass {
@@ -304,6 +306,40 @@ pub(all) struct Sample {
 pub fn Sample::equal(Self, Self) -> Bool
 pub fn Sample::not_equal(Self, Self) -> Bool
 pub fn Sample::to_repr(Self) -> @debug.Repr
+
+pub struct Schedule[In, Out] {
+  // private fields
+}
+pub fn[In, Out] Schedule::delays(Self[In, Out], ArrayView[In], randoms? : ArrayView[Double], step_ns? : Int64) -> Array[@moondate.Span]
+pub fn[In] Schedule::exponential(@moondate.Span, factor? : Double, cap? : @moondate.Span) -> Self[In, @moondate.Span]
+pub fn[In] Schedule::fibonacci(@moondate.Span, cap? : @moondate.Span) -> Self[In, @moondate.Span]
+pub fn[In] Schedule::forever() -> Self[In, Int32]
+pub fn[In, Out] Schedule::jittered(Self[In, Out], Jitter) -> Self[In, Out]
+pub fn[In, A, B] Schedule::map(Self[In, A], (A) -> B) -> Self[In, B]
+pub fn[In, Out] Schedule::max_elapsed(Self[In, Out], @moondate.Span) -> Self[In, Out]
+pub fn[In] Schedule::once() -> Self[In, Unit]
+pub fn[In] Schedule::recurs(Int32) -> Self[In, Int32]
+pub fn[In] Schedule::spaced(@moondate.Span) -> Self[In, Int32]
+pub fn[In, Out] Schedule::start(Self[In, Out], now? : Int64) -> ScheduleRunner[In, Out]
+pub fn[In, Out] Schedule::then(Self[In, Out], Self[In, Out]) -> Self[In, Out]
+pub fn[In, Out] Schedule::while_input(Self[In, Out], (In) -> Bool) -> Self[In, Out]
+pub impl[In, Out] BitAnd for Schedule[In, Out]
+pub impl[In, Out] BitOr for Schedule[In, Out]
+
+#derive(Eq, @debug.Debug)
+pub(all) struct ScheduleDecision[Out] {
+  cont : Bool
+  delay : @moondate.Span
+  output : Out
+}
+pub fn[Out : Eq] ScheduleDecision::equal(Self[Out], Self[Out]) -> Bool
+pub fn[Out : Eq] ScheduleDecision::not_equal(Self[Out], Self[Out]) -> Bool
+pub fn[Out : @debug.Debug] ScheduleDecision::to_repr(Self[Out]) -> @debug.Repr
+
+pub struct ScheduleRunner[In, Out] {
+  // private fields
+}
+pub fn[In, Out] ScheduleRunner::next(Self[In, Out], In, now? : Int64, random? : Double) -> ScheduleDecision[Out]
 
 #derive(Eq, @debug.Debug)
 pub(all) struct Shed {
