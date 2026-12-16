@@ -81,15 +81,33 @@ jobs:
         run: |
           moon info --target all && git diff --exit-code
 
+  conformance:
+    permissions:
+      contents: read
+    runs-on: ubuntu-26.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: install moonbit
+        run: |
+          curl -fsSL https://cli.moonbitlang.com/install/unix.sh | bash
+          echo "$HOME/.moon/bin" >> $GITHUB_PATH
+
+      - name: post install
+        run: |
+          moon version --all
+          moon update
+
       # Every decision broken once has to turn a test red; the script exits 1 when one does not.
       - name: every decision is caught by a test when broken
-        if: runner.os == 'Linux'
         run: python3 scripts/check_mutations.py
 
       # The first gradient rule's vectors are Netflix concurrency-limits' own answers; a stale
       # file means the replay compares against something the reference no longer says.
       - name: the first gradient rule's vectors are the reference's current output
-        if: runner.os == 'Linux'
         run: |
           cd scripts/gen_vectors/min_rtt
           base=https://repo1.maven.org/maven2
@@ -101,3 +119,40 @@ jobs:
           cd ../../..
           moon fmt
           git diff --exit-code src/min_rtt_vectors_wbtest.mbt
+
+  bench-size:
+    permissions:
+      contents: read
+    runs-on: ubuntu-26.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: install moonbit
+        run: |
+          curl -fsSL https://cli.moonbitlang.com/install/unix.sh | bash
+          echo "$HOME/.moon/bin" >> $GITHUB_PATH
+
+      - name: post install
+        run: |
+          moon version --all
+          moon update
+
+      - name: moon bench
+        run: moon bench --target native
+
+      - name: wasm release size gate
+        run: |
+          moon build --target wasm --release
+          moon build --target wasm-gc --release
+          for f in _build/wasm/release/build/examples/*/*.wasm _build/wasm-gc/release/build/examples/*/*.wasm; do
+            [ -f "$f" ] || continue
+            size=$(wc -c < "$f")
+            echo "$f: $size bytes"
+            if [ "$size" -gt 131072 ]; then
+              echo "WASM size gate exceeded 131072 bytes: $f ($size)"
+              exit 1
+            fi
+          done

@@ -71,6 +71,68 @@ pub fn Sre::new(
 }
 
 ///|
+/// Resolve a base `Sre` policy against flat overrides using `@moonknob` precedence.
+#callsite(autofill(loc))
+pub fn Sre::resolve(
+  base~ : Sre = sre,
+  k? : Double,
+  floor? : Double,
+  protection? : Double,
+  probe? : @moondate.Span,
+  size? : Int32,
+  window? : @moondate.Span,
+  wins~ : @moonknob.Wins = Extra,
+  clash~ : @moonknob.OnClash[Sre] = Ignore,
+  loc~ : SourceLoc,
+) -> Sre {
+  let names : Array[String] = []
+  let pick = fn(name : String, over : Bool) -> Bool {
+    if over {
+      names.push(name)
+      match wins {
+        Extra => true
+        Base => false
+      }
+    } else {
+      false
+    }
+  }
+  let next_k = match k {
+    Some(v) if pick("k", true) => v
+    _ => base.k
+  }
+  let next_floor = match floor {
+    Some(v) if pick("floor", true) => v
+    _ => base.floor
+  }
+  let next_protection = match protection {
+    Some(v) if pick("protection", true) => v
+    _ => base.protection
+  }
+  let next_probe = match probe {
+    Some(v) if pick("probe", true) => v
+    _ => base.probe
+  }
+  let next_size = match size {
+    Some(v) if pick("size", true) => v
+    _ => base.size
+  }
+  let next_window = match window {
+    Some(v) if pick("window", true) => v
+    _ => base.window
+  }
+  let merged : Sre = {
+    k: next_k,
+    floor: next_floor,
+    protection: next_protection,
+    probe: next_probe,
+    size: next_size,
+    window: next_window,
+  }
+  clash.settle(base, merged, names, "Sre::resolve: base and arguments", loc~)
+}
+
+///|
 /// The window folded into runs. `failing` and `working` are runs
 /// at the head of the window, not totals: a bucket that saw both a success and a
 /// failure ends both runs, and an empty bucket ends neither.
@@ -248,6 +310,7 @@ pub extend Unavailable with Show::{output, to_string}
 /// - `f` : the call
 /// - `acceptable` : which errors count as a success; none unless given
 /// - `fallback` : the answer when the breaker refuses; [`Unavailable`] is raised unless given
+#callsite(autofill(loc))
 pub fn[T] Breaker::call(
   self : Breaker,
   now : () -> Int64,
@@ -255,7 +318,9 @@ pub fn[T] Breaker::call(
   f : () -> T raise,
   acceptable? : (Error) -> Bool,
   fallback? : (Error) -> T raise,
+  loc~ : SourceLoc,
 ) -> T raise {
+  ignore(loc)
   guard self.allow(now(), roll) is Some(promise) else {
     match fallback {
       Some(answer) => return answer(Unavailable)

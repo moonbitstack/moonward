@@ -205,6 +205,10 @@ Durations are `@moondate.Span`, so the package brings `moondate` with it.
 
 The [bay](https://moonbitstack.github.io/moonward/bay.html) runs the same code compiled to JavaScript, with the knobs on the outside.
 
+## Conformance
+
+Every policy decision is verified by differential replay against Netflix `concurrency-limits` reference vectors (`scripts/gen_vectors/min_rtt/MinRttVectors.java`) and automated single-mutation fault injection (`scripts/check_mutations.py`) in the parallel `conformance` CI job.
+
 ## Licence
 
 Apache-2.0. See [LICENSE](LICENSE).

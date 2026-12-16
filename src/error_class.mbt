@@ -171,13 +171,16 @@ pub fn ErrorClass::of_grpc_code(code : Int32) -> ErrorClass {
 ///
 /// Stops immediately without sleeping when `classify(err).should_retry()` is
 /// false or when `self.more(attempt)` is false.
+#callsite(autofill(loc))
 pub fn[T] Backoff::retry(
   self : Backoff,
   op : (Int32) -> T raise,
   classify : (Error) -> ErrorClass,
   sleep~ : (@moondate.Span) -> Unit = fn(_) { () },
   random~ : (Int32) -> Double = fn(_) { 0.0 },
+  loc~ : SourceLoc,
 ) -> T raise {
+  ignore(loc)
   let mut attempt = 0
   let mut previous = @moondate.Span::new()
   while true {
@@ -202,6 +205,7 @@ pub fn[T] Backoff::retry(
 ///|
 /// Run `op` through the `Breaker`, treating only `Broken` errors as breaker
 /// failures while letting `Refused` and `Exceeded` pass without tripping.
+#callsite(autofill(loc))
 pub fn[T] Breaker::call_classified(
   self : Breaker,
   now : () -> Int64,
@@ -209,6 +213,7 @@ pub fn[T] Breaker::call_classified(
   op : () -> T raise,
   classify : (Error) -> ErrorClass,
   fallback? : (Error) -> T raise,
+  loc~ : SourceLoc,
 ) -> T raise {
   self.call(
     now,
@@ -216,5 +221,6 @@ pub fn[T] Breaker::call_classified(
     op,
     acceptable=fn(e) { classify(e).acceptable() },
     fallback?,
+    loc~,
   )
 }

@@ -14,4 +14,9 @@
 import {
   "moonbitlang/core/json",
   "moonbitstack/moondate",
+  "moonbitstack/moonknob",
 }
+
+import {
+  "moonbitlang/core/bench",
+} for "test"

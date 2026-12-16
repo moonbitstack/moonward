@@ -5,6 +5,7 @@ import {
   "moonbitlang/core/debug",
   "moonbitlang/core/json",
   "moonbitstack/moondate",
+  "moonbitstack/moonknob",
 }
 
 // Values
@@ -60,7 +61,10 @@ pub fn Backoff::equal(Self, Self) -> Bool
 pub fn Backoff::more(Self, Int32) -> Bool
 pub fn Backoff::new(base? : @moondate.Span, factor? : Double, cap? : @moondate.Span, attempts? : Int32, jitter? : Jitter) -> Self
 pub fn Backoff::not_equal(Self, Self) -> Bool
-pub fn[T] Backoff::retry(Self, (Int32) -> T raise, (Error) -> ErrorClass, sleep? : (@moondate.Span) -> Unit, random? : (Int32) -> Double) -> T raise
+#callsite(autofill(loc))
+pub fn Backoff::resolve(config? : Self, base? : @moondate.Span, factor? : Double, cap? : @moondate.Span, attempts? : Int32, jitter? : Jitter, wins? : @moonknob.Wins, clash? : @moonknob.OnClash[Self], loc~ : SourceLoc) -> Self
+#callsite(autofill(loc))
+pub fn[T] Backoff::retry(Self, (Int32) -> T raise, (Error) -> ErrorClass, sleep? : (@moondate.Span) -> Unit, random? : (Int32) -> Double, loc~ : SourceLoc) -> T raise
 pub fn Backoff::schedule(Self, randoms? : ArrayView[Double]) -> Array[@moondate.Span]
 pub fn Backoff::to_repr(Self) -> @debug.Repr
 pub fn Backoff::to_schedule(Self) -> Schedule[Unit, Int32]
@@ -71,8 +75,10 @@ pub struct Breaker {
   mut last : Int64?
 }
 pub fn Breaker::allow(Self, Int64, Double) -> Promise?
-pub fn[T] Breaker::call(Self, () -> Int64, Double, () -> T raise, acceptable? : (Error) -> Bool, fallback? : (Error) -> T raise) -> T raise
-pub fn[T] Breaker::call_classified(Self, () -> Int64, Double, () -> T raise, (Error) -> ErrorClass, fallback? : (Error) -> T raise) -> T raise
+#callsite(autofill(loc))
+pub fn[T] Breaker::call(Self, () -> Int64, Double, () -> T raise, acceptable? : (Error) -> Bool, fallback? : (Error) -> T raise, loc~ : SourceLoc) -> T raise
+#callsite(autofill(loc))
+pub fn[T] Breaker::call_classified(Self, () -> Int64, Double, () -> T raise, (Error) -> ErrorClass, fallback? : (Error) -> T raise, loc~ : SourceLoc) -> T raise
 pub fn Breaker::new(sre? : Sre, now? : Int64) -> Self
 pub fn Breaker::ratio(Self, Int64) -> Double
 
@@ -394,6 +400,8 @@ pub(all) struct Sre {
 pub fn Sre::equal(Self, Self) -> Bool
 pub fn Sre::new(k? : Double, floor? : Double, protection? : Double, probe? : @moondate.Span, size? : Int32, window? : @moondate.Span) -> Self
 pub fn Sre::not_equal(Self, Self) -> Bool
+#callsite(autofill(loc))
+pub fn Sre::resolve(base? : Self, k? : Double, floor? : Double, protection? : Double, probe? : @moondate.Span, size? : Int32, window? : @moondate.Span, wins? : @moonknob.Wins, clash? : @moonknob.OnClash[Self], loc~ : SourceLoc) -> Self
 pub fn Sre::to_repr(Self) -> @debug.Repr
 
 #derive(Default, Eq, @debug.Debug)

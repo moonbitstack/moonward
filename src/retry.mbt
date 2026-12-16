@@ -87,6 +87,68 @@ pub fn Backoff::new(
 }
 
 ///|
+/// Resolve a base `Backoff` policy against flat overrides using `@moonknob` precedence.
+#callsite(autofill(loc))
+pub fn Backoff::resolve(
+  config~ : Backoff = backoff,
+  base? : @moondate.Span,
+  factor? : Double,
+  cap? : @moondate.Span,
+  attempts? : Int32,
+  jitter? : Jitter,
+  wins~ : @moonknob.Wins = Extra,
+  clash~ : @moonknob.OnClash[Backoff] = Ignore,
+  loc~ : SourceLoc,
+) -> Backoff {
+  let names : Array[String] = []
+  let pick = fn(name : String, over : Bool) -> Bool {
+    if over {
+      names.push(name)
+      match wins {
+        Extra => true
+        Base => false
+      }
+    } else {
+      false
+    }
+  }
+  let next_base = match base {
+    Some(v) if pick("base", true) => v
+    _ => config.base
+  }
+  let next_factor = match factor {
+    Some(v) if pick("factor", true) => v
+    _ => config.factor
+  }
+  let next_cap = match cap {
+    Some(v) if pick("cap", true) => v
+    _ => config.cap
+  }
+  let next_attempts = match attempts {
+    Some(v) if pick("attempts", true) => v
+    _ => config.attempts
+  }
+  let next_jitter = match jitter {
+    Some(v) if pick("jitter", true) => v
+    _ => config.jitter
+  }
+  let merged : Backoff = {
+    base: next_base,
+    factor: next_factor,
+    cap: next_cap,
+    attempts: next_attempts,
+    jitter: next_jitter,
+  }
+  clash.settle(
+    config,
+    merged,
+    names,
+    "Backoff::resolve: config and arguments",
+    loc~,
+  )
+}
+
+///|
 /// Whether a call that has made `made` attempts may make another.
 ///
 /// The first attempt is 1, so a policy of three attempts allows two retries.
