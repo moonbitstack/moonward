@@ -241,6 +241,12 @@ def parse_mbti() -> tuple[list[Item], list[Item]]:
             current.opaque = m.group(1) is None
             types.append(current)
             continue
+        m = re.match(r"type (\w+)(.*)", s)
+        if m:
+            current = Item("struct", m.group(1))
+            current.opaque = True
+            types.append(current)
+            continue
         if s == "}" or s.startswith("#"):
             continue
         if s.startswith("pub fn"):

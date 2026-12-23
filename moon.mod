@@ -1,6 +1,6 @@
 name = "moonbitstack/moonward"
 
-version = "0.3.6"
+version = "0.4.0"
 
 readme = "README.md"
 
@@ -22,7 +22,9 @@ keywords = [
   "deadline",
   "timeout",
   "throttling",
-  "moonbit",
+  "polly",
+  "resilience4j",
+  "tower",
 ]
 
 description = "Resilience for MoonBit without I/O: circuit breaking, load shedding, rate limits and deadlines."
@@ -30,6 +32,6 @@ description = "Resilience for MoonBit without I/O: circuit breaking, load sheddi
 source = "src"
 
 import {
-  "moonbitstack/moondate@0.2.3",
+  "moonbitstack/moondate@0.3.0",
   "moonbitstack/moonknob@0.3.1",
 }

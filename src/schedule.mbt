@@ -46,8 +46,8 @@ priv enum SchedKind[In, Out] {
 ///
 /// Nothing reads a clock or random generator; callers supply `now` (nanoseconds)
 /// and `random` in `[0, 1)` to [`ScheduleRunner::next`].
-pub struct Schedule[In, Out] {
-  priv kind : SchedKind[In, Out]
+struct Schedule[In, Out] {
+  kind : SchedKind[In, Out]
 }
 
 ///|
@@ -57,8 +57,8 @@ priv struct StepperState[In, Out] {
 
 ///|
 /// Stateful execution cursor created by [`Schedule::start`].
-pub struct ScheduleRunner[In, Out] {
-  priv state : StepperState[In, Out]
+struct ScheduleRunner[In, Out] {
+  state : StepperState[In, Out]
 }
 
 ///|

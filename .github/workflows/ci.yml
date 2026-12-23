@@ -120,6 +120,12 @@ jobs:
           moon fmt
           git diff --exit-code src/min_rtt_vectors_wbtest.mbt
 
+      - name: install system deps (z3)
+        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends z3
+
+      - name: formal proof (moon prove)
+        run: moon prove src/laws
+
   bench-size:
     permissions:
       contents: read

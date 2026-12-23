@@ -1,4 +1,4 @@
-// Generated using `moon info`, DON'T EDIT IT
+// Generated file, DON'T EDIT IT
 package "moonbitstack/moonward"
 
 import {
@@ -313,9 +313,7 @@ pub fn Sample::equal(Self, Self) -> Bool
 pub fn Sample::not_equal(Self, Self) -> Bool
 pub fn Sample::to_repr(Self) -> @debug.Repr
 
-pub struct Schedule[In, Out] {
-  // private fields
-}
+type Schedule[In, Out]
 pub fn[In, Out] Schedule::delays(Self[In, Out], ArrayView[In], randoms? : ArrayView[Double], step_ns? : Int64) -> Array[@moondate.Span]
 pub fn[In] Schedule::exponential(@moondate.Span, factor? : Double, cap? : @moondate.Span) -> Self[In, @moondate.Span]
 pub fn[In] Schedule::fibonacci(@moondate.Span, cap? : @moondate.Span) -> Self[In, @moondate.Span]
@@ -342,9 +340,7 @@ pub fn[Out : Eq] ScheduleDecision::equal(Self[Out], Self[Out]) -> Bool
 pub fn[Out : Eq] ScheduleDecision::not_equal(Self[Out], Self[Out]) -> Bool
 pub fn[Out : @debug.Debug] ScheduleDecision::to_repr(Self[Out]) -> @debug.Repr
 
-pub struct ScheduleRunner[In, Out] {
-  // private fields
-}
+type ScheduleRunner[In, Out]
 pub fn[In, Out] ScheduleRunner::next(Self[In, Out], In, now? : Int64, random? : Double) -> ScheduleDecision[Out]
 
 #derive(Eq, @debug.Debug)

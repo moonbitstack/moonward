@@ -36,7 +36,7 @@
     <a class="rail__git" href="https://github.com/moonbitstack/moonward" aria-label="Repository on GitHub">
       <svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82a7.4 7.4 0 0 1 2-.27c.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A7.995 7.995 0 0 0 16 8c0-4.42-3.58-8-8-8Z"/></svg>
     </a>
-    <span class="rail__ver">v0.3.6</span>
+    <span class="rail__ver">v0.4.0</span>
   </div>
 </nav>
 
@@ -61,12 +61,13 @@
     <div class="toc__in">
       <p class="toc__t">Groups</p>
       <ul class="idx">
-<li><a href="#g01"><i>01</i>The breaker</a><ul class="idx__types"><li><a href="#Breaker">Breaker</a></li><li><a href="#Promise">Promise</a></li></ul></li>
-<li><a href="#g03"><i>03</i>Rate and quota</a><ul class="idx__types"><li><a href="#Bucket">Bucket</a></li><li><a href="#Grant">Grant</a></li><li><a href="#Period">Period</a></li><li><a href="#Quota">Quota</a></li></ul></li>
+<li><a href="#g01"><i>01</i>The breaker</a><ul class="idx__types"><li><a href="#Sre">Sre</a></li><li><a href="#Breaker">Breaker</a></li><li><a href="#Promise">Promise</a></li></ul></li>
+<li><a href="#g02"><i>02</i>Load shedding</a><ul class="idx__types"><li><a href="#Shed">Shed</a></li><li><a href="#Shedder">Shedder</a></li><li><a href="#Ticket">Ticket</a></li></ul></li>
+<li><a href="#g03"><i>03</i>Rate and quota</a><ul class="idx__types"><li><a href="#Bucket">Bucket</a></li><li><a href="#Tokens">Tokens</a></li><li><a href="#Grant">Grant</a></li><li><a href="#Sliding">Sliding</a></li><li><a href="#Period">Period</a></li><li><a href="#Quota">Quota</a></li></ul></li>
 <li><a href="#g04"><i>04</i>Concurrency</a><ul class="idx__types"><li><a href="#Gate">Gate</a></li></ul></li>
 <li><a href="#g05"><i>05</i>Retry</a><ul class="idx__types"><li><a href="#Backoff">Backoff</a></li><li><a href="#Jitter">Jitter</a></li></ul></li>
 <li><a href="#g06"><i>06</i>Time</a><ul class="idx__types"><li><a href="#Deadline">Deadline</a></li></ul></li>
-<li><a href="#g07"><i>07</i>Windows</a><ul class="idx__types"><li><a href="#Outcome">Outcome</a></li></ul></li>
+<li><a href="#g07"><i>07</i>Windows</a><ul class="idx__types"><li><a href="#Window">Window</a></li><li><a href="#Outcome">Outcome</a></li><li><a href="#Tally">Tally</a></li><li><a href="#Total">Total</a></li></ul></li>
 <li><a href="#gvalues"><i>08</i>Presets</a><ul class="idx__types"><li><a href="#aimd">aimd</a></li><li><a href="#backoff">backoff</a></li><li><a href="#gradient">gradient</a></li><li><a href="#min_rtt">min_rtt</a></li><li><a href="#partitions">partitions</a></li><li><a href="#shed">shed</a></li><li><a href="#sre">sre</a></li><li><a href="#vegas">vegas</a></li></ul></li>
       </ul>
     </div>
@@ -74,6 +75,30 @@
 
   <main class="doc__main" id="api-main">
 <section class="group" id="g01"><h2 class="group__t"><i>01</i>The breaker</h2>
+<article class="api" id="Sre" data-name="sre">
+<header class="api__head">
+  <h3 class="api__name">Sre</h3>
+  <span class="chip chip--kind">struct</span>
+  <span class="api__derived">derives Debug, Eq</span>
+</header>
+<div class="api__doc"><p>The constants of probability-based client-side throttling.</p>
+<p>The preset is <a class="ref" href="#sre"><code>sre</code></a>. Build another with <a class="ref" href="#Sre::new"><code>Sre::new</code></a>, or update one in place with <code>{ ..sre, k: 2.0 }</code>.</p></div>
+<table class="params"><thead><tr><th>field</th><th>type</th><th>what it is</th></tr></thead><tbody><tr><td class="pname"><code>k</code></td><td class="ptype"><code>Double</code></td><td class="pdoc">How many calls each success pays for. At 1.5 a backend is left alone until more than a third of its calls fail.</td></tr><tr><td class="pname"><code>floor</code></td><td class="ptype"><code>Double</code></td><td class="pdoc">What <code>k</code> decays to while every bucket at the head of the window is failing, so past successes count for less the longer an outage lasts.</td></tr><tr><td class="pname"><code>protection</code></td><td class="ptype"><code>Double</code></td><td class="pdoc">Calls every backend gets regardless, which keeps a quiet one from throttling itself over two bad calls.</td></tr><tr><td class="pname"><code>probe</code></td><td class="ptype"><code>@moondate.Span</code></td><td class="pdoc">After this long with nothing let through, one call is let through anyway, so a backend that has recovered is noticed.</td></tr><tr><td class="pname"><code>size</code></td><td class="ptype"><code>Int32</code></td><td class="pdoc">Buckets in the window.</td></tr><tr><td class="pname"><code>window</code></td><td class="ptype"><code>@moondate.Span</code></td><td class="pdoc">How far back the window reaches.</td></tr></tbody></table>
+<div class="fns">
+
+<article class="fn" id="Sre-new" data-name="sre::new">
+  <div class="fn__sig"><code><span class="kw">pub</span> <span class="kw">fn</span> <span class="ty">Sre</span>::new(k~ : <span class="ty">Double</span> = sre.k,&#8203; floor~ : <span class="ty">Double</span> = sre.floor,&#8203; protection~ : <span class="ty">Double</span> = sre.protection,&#8203; probe~ : <span class="ty">@moondate.<span class="ty">Span</span></span> = sre.probe,&#8203; size~ : <span class="ty">Int32</span> = sre.size,&#8203; window~ : <span class="ty">@moondate.<span class="ty">Span</span></span> = sre.window) -&gt; <span class="ty">Sre</span></code></div>
+  <div class="fn__doc"><p>A policy by name, every knob with the preset's value.</p></div>
+  <table class="params"><thead><tr><th>parameter</th><th>type</th><th>default</th><th>what it is</th></tr></thead><tbody><tr><td class="pname"><code>k</code><i class="lab">~</i></td><td class="ptype"><code>Double</code></td><td class="pdef"><code class="dflt">sre.k</code></td><td class="pdoc">how many calls each success pays for; the preset's <code>1.5</code> leaves a backend alone until more than a third of its calls fail</td></tr><tr><td class="pname"><code>floor</code><i class="lab">~</i></td><td class="ptype"><code>Double</code></td><td class="pdef"><code class="dflt">sre.floor</code></td><td class="pdoc">what <code>k</code> decays to during an outage, <code>1.1</code> in the preset</td></tr><tr><td class="pname"><code>protection</code><i class="lab">~</i></td><td class="ptype"><code>Double</code></td><td class="pdef"><code class="dflt">sre.protection</code></td><td class="pdoc">calls every backend gets regardless, <code>5</code> in the preset</td></tr><tr><td class="pname"><code>probe</code><i class="lab">~</i></td><td class="ptype"><code>@moondate.Span</code></td><td class="pdef"><code class="dflt">sre.probe</code></td><td class="pdoc">how long with nothing let through before one call is let through anyway</td></tr><tr><td class="pname"><code>size</code><i class="lab">~</i></td><td class="ptype"><code>Int32</code></td><td class="pdef"><code class="dflt">sre.size</code></td><td class="pdoc">buckets in the window, <code>40</code> in the preset</td></tr><tr><td class="pname"><code>window</code><i class="lab">~</i></td><td class="ptype"><code>@moondate.Span</code></td><td class="pdef"><code class="dflt">sre.window</code></td><td class="pdoc">how far back the window reaches, <code>10 s</code> in the preset</td></tr></tbody></table>
+</article>
+
+<article class="fn" id="Sre-resolve" data-name="sre::resolve">
+  <div class="fn__sig"><code><span class="kw">pub</span> <span class="kw">fn</span> <span class="ty">Sre</span>::resolve(base~ : <span class="ty">Sre</span> = sre,&#8203; k? : <span class="ty">Double</span>,&#8203; floor? : <span class="ty">Double</span>,&#8203; protection? : <span class="ty">Double</span>,&#8203; probe? : <span class="ty">@moondate.<span class="ty">Span</span></span>,&#8203; size? : <span class="ty">Int32</span>,&#8203; window? : <span class="ty">@moondate.<span class="ty">Span</span></span>,&#8203; wins~ : <span class="ty">@moonknob.<span class="ty">Wins</span></span> = <span class="ty">Extra</span>,&#8203; clash~ : <span class="ty">@moonknob.<span class="ty">OnClash</span></span>[<span class="ty">Sre</span>] = <span class="ty">Ignore</span>,&#8203; loc~ : <span class="ty">SourceLoc</span>) -&gt; <span class="ty">Sre</span></code></div>
+  <div class="fn__doc"><p>Resolve a base <code>Sre</code> policy against flat overrides using <code>@moonknob</code> precedence.</p></div>
+  <table class="params"><thead><tr><th>parameter</th><th>type</th><th>default</th><th>what it is</th></tr></thead><tbody><tr><td class="pname"><code>base</code><i class="lab">~</i></td><td class="ptype"><code>Sre</code></td><td class="pdef"><code class="dflt">sre</code></td><td class="pdoc"></td></tr><tr><td class="pname"><code>k?</code></td><td class="ptype"><code>Double</code></td><td class="pdef">—</td><td class="pdoc"></td></tr><tr><td class="pname"><code>floor?</code></td><td class="ptype"><code>Double</code></td><td class="pdef">—</td><td class="pdoc"></td></tr><tr><td class="pname"><code>protection?</code></td><td class="ptype"><code>Double</code></td><td class="pdef">—</td><td class="pdoc"></td></tr><tr><td class="pname"><code>probe?</code></td><td class="ptype"><code>@moondate.Span</code></td><td class="pdef">—</td><td class="pdoc"></td></tr><tr><td class="pname"><code>size?</code></td><td class="ptype"><code>Int32</code></td><td class="pdef">—</td><td class="pdoc"></td></tr><tr><td class="pname"><code>window?</code></td><td class="ptype"><code>@moondate.Span</code></td><td class="pdef">—</td><td class="pdoc"></td></tr><tr><td class="pname"><code>wins</code><i class="lab">~</i></td><td class="ptype"><code>@moonknob.Wins</code></td><td class="pdef"><code class="dflt">Extra</code></td><td class="pdoc"></td></tr><tr><td class="pname"><code>clash</code><i class="lab">~</i></td><td class="ptype"><code>@moonknob.OnClash[Sre]</code></td><td class="pdef"><code class="dflt">Ignore</code></td><td class="pdoc"></td></tr><tr><td class="pname"><code>loc</code><i class="lab">~</i></td><td class="ptype"><code>SourceLoc</code></td><td class="pdef">—</td><td class="pdoc"></td></tr></tbody></table>
+</article>
+</div>
+</article>
 <article class="api" id="Breaker" data-name="breaker">
 <header class="api__head">
   <h3 class="api__name">Breaker</h3>
@@ -148,6 +173,81 @@ drop ×= (size - working) / size</pre>
 </div>
 </article>
 </section>
+<section class="group" id="g02"><h2 class="group__t"><i>02</i>Load shedding</h2>
+<article class="api" id="Shed" data-name="shed">
+<header class="api__head">
+  <h3 class="api__name">Shed</h3>
+  <span class="chip chip--kind">struct</span>
+  <span class="api__derived">derives Debug, Eq</span>
+</header>
+<div class="api__doc"><p>The constants of adaptive load shedding.</p>
+<p>The preset is <a class="ref" href="#shed"><code>shed</code></a>. Build another with <a class="ref" href="#Shed::new"><code>Shed::new</code></a>, or update one in place with <code>{ ..shed, cpu: 800 }</code>.</p></div>
+<table class="params"><thead><tr><th>field</th><th>type</th><th>what it is</th></tr></thead><tbody><tr><td class="pname"><code>size</code></td><td class="ptype"><code>Int32</code></td><td class="pdoc">Buckets in the window the throughput and response times are read from.</td></tr><tr><td class="pname"><code>window</code></td><td class="ptype"><code>@moondate.Span</code></td><td class="pdoc">How far back that window reaches.</td></tr><tr><td class="pname"><code>cpu</code></td><td class="ptype"><code>Int32</code></td><td class="pdoc">CPU use in thousandths at and above which the server counts as overloaded.</td></tr><tr><td class="pname"><code>latency</code></td><td class="ptype"><code>@moondate.Span</code></td><td class="pdoc">The response time assumed while the window has none, long enough that a server with no history is not shed.</td></tr><tr><td class="pname"><code>beta</code></td><td class="ptype"><code>Double</code></td><td class="pdoc">Weight of the old value in the moving average of calls in flight. Updated only as calls finish, so it lags a surge and admits a little more of it.</td></tr><tr><td class="pname"><code>cool</code></td><td class="ptype"><code>@moondate.Span</code></td><td class="pdoc">How long the server stays hot after the CPU falls back under the threshold, if it has been shedding.</td></tr><tr><td class="pname"><code>floor</code></td><td class="ptype"><code>Double</code></td><td class="pdoc">The least share of the estimated capacity admitted however high the CPU is.</td></tr></tbody></table>
+<div class="fns">
+
+<article class="fn" id="Shed-new" data-name="shed::new">
+  <div class="fn__sig"><code><span class="kw">pub</span> <span class="kw">fn</span> <span class="ty">Shed</span>::new(size~ : <span class="ty">Int32</span> = shed.size,&#8203; window~ : <span class="ty">@moondate.<span class="ty">Span</span></span> = shed.window,&#8203; cpu~ : <span class="ty">Int32</span> = shed.cpu,&#8203; latency~ : <span class="ty">@moondate.<span class="ty">Span</span></span> = shed.latency,&#8203; beta~ : <span class="ty">Double</span> = shed.beta,&#8203; cool~ : <span class="ty">@moondate.<span class="ty">Span</span></span> = shed.cool,&#8203; floor~ : <span class="ty">Double</span> = shed.floor) -&gt; <span class="ty">Shed</span></code></div>
+  <div class="fn__doc"><p>A policy by name, every knob with the preset's value.</p></div>
+  <table class="params"><thead><tr><th>parameter</th><th>type</th><th>default</th><th>what it is</th></tr></thead><tbody><tr><td class="pname"><code>size</code><i class="lab">~</i></td><td class="ptype"><code>Int32</code></td><td class="pdef"><code class="dflt">shed.size</code></td><td class="pdoc">buckets in the window, <code>50</code> in the preset</td></tr><tr><td class="pname"><code>window</code><i class="lab">~</i></td><td class="ptype"><code>@moondate.Span</code></td><td class="pdef"><code class="dflt">shed.window</code></td><td class="pdoc">how far back that window reaches, <code>5 s</code> in the preset</td></tr><tr><td class="pname"><code>cpu</code><i class="lab">~</i></td><td class="ptype"><code>Int32</code></td><td class="pdef"><code class="dflt">shed.cpu</code></td><td class="pdoc">CPU use in thousandths at or above which the server counts as hot, <code>900</code> in the preset</td></tr><tr><td class="pname"><code>latency</code><i class="lab">~</i></td><td class="ptype"><code>@moondate.Span</code></td><td class="pdef"><code class="dflt">shed.latency</code></td><td class="pdoc">response time assumed while the window has none, <code>1 s</code> in the preset</td></tr><tr><td class="pname"><code>beta</code><i class="lab">~</i></td><td class="ptype"><code>Double</code></td><td class="pdef"><code class="dflt">shed.beta</code></td><td class="pdoc">weight of the old value in the moving average of calls in flight, <code>0.9</code> in the preset</td></tr><tr><td class="pname"><code>cool</code><i class="lab">~</i></td><td class="ptype"><code>@moondate.Span</code></td><td class="pdef"><code class="dflt">shed.cool</code></td><td class="pdoc">how long the server stays hot after the CPU falls back, <code>1 s</code> in the preset</td></tr><tr><td class="pname"><code>floor</code><i class="lab">~</i></td><td class="ptype"><code>Double</code></td><td class="pdef"><code class="dflt">shed.floor</code></td><td class="pdoc">the least share of capacity admitted however high the CPU is, <code>0.1</code> in the preset</td></tr></tbody></table>
+</article>
+</div>
+</article>
+<article class="api" id="Shedder" data-name="shedder">
+<header class="api__head">
+  <h3 class="api__name">Shedder</h3>
+  <span class="chip chip--kind">struct</span>
+  
+</header>
+<div class="api__doc"><p>Load shedding that refuses work only when the server is both hot and full.</p>
+<p>Hot means the CPU is at or over the threshold, or was within the cooling time and the shedder has refused since. Full means more calls are in flight than the server has shown it can finish: the busiest bucket's passes per millisecond times the fastest bucket's mean response time, scaled down as the CPU nears 100%. Both the moving average and the current count of calls in flight must be over that figure.</p>
+<p>A CPU spike with nothing queued sheds nothing, and neither does a queue on an idle CPU. CPU use is read by the caller, in thousandths, and passed to each <a class="ref" href="#Shedder::allow"><code>Shedder::allow</code></a>.</p></div>
+<p class="api__note">Held by the caller. Its fields are private; the methods below are the way in.</p>
+<div class="fns">
+
+<article class="fn" id="Shedder-allow" data-name="shedder::allow">
+  <div class="fn__sig"><code><span class="kw">pub</span> <span class="kw">fn</span> <span class="ty">Shedder</span>::allow(self : <span class="ty">Shedder</span>,&#8203; now : <span class="ty">Int64</span>,&#8203; cpu : <span class="ty">Int32</span>) -&gt; <span class="ty">Ticket</span>?</code></div>
+  <div class="fn__doc"><p>Ask to start one call at <code>now</code>, with the CPU at <code>cpu</code> thousandths.</p>
+<p><code>Some</code> means go ahead, and the caller settles the ticket once the call has finished.</p></div>
+  <table class="params"><thead><tr><th>parameter</th><th>type</th><th>default</th><th>what it is</th></tr></thead><tbody><tr><td class="pname"><code>now</code></td><td class="ptype"><code>Int64</code></td><td class="pdef">—</td><td class="pdoc">the caller's clock reading, in nanoseconds</td></tr><tr><td class="pname"><code>cpu</code></td><td class="ptype"><code>Int32</code></td><td class="pdef">—</td><td class="pdoc">CPU use in thousandths, read by the caller</td></tr></tbody></table>
+</article>
+
+<article class="fn" id="Shedder-flying" data-name="shedder::flying">
+  <div class="fn__sig"><code><span class="kw">pub</span> <span class="kw">fn</span> <span class="ty">Shedder</span>::flying(self : <span class="ty">Shedder</span>) -&gt; <span class="ty">Int64</span></code></div>
+  <div class="fn__doc"><p>How many calls are in flight.</p></div>
+  
+</article>
+
+<article class="fn" id="Shedder-new" data-name="shedder::new">
+  <div class="fn__sig"><code><span class="kw">pub</span> <span class="kw">fn</span> <span class="ty">Shedder</span>::new(shed~ : <span class="ty">Shed</span> = shed,&#8203; now~ : <span class="ty">Int64</span> = 0L) -&gt; <span class="ty">Shedder</span></code></div>
+  <div class="fn__doc"><p>A shedder with empty windows opening at <code>now</code>.</p></div>
+  <table class="params"><thead><tr><th>parameter</th><th>type</th><th>default</th><th>what it is</th></tr></thead><tbody><tr><td class="pname"><code>shed</code><i class="lab">~</i></td><td class="ptype"><code>Shed</code></td><td class="pdef"><code class="dflt">shed</code></td><td class="pdoc">the policy; the <a class="ref" href="#shed"><code>shed</code></a>(#shed) preset by default</td></tr><tr><td class="pname"><code>now</code><i class="lab">~</i></td><td class="ptype"><code>Int64</code></td><td class="pdef"><code class="dflt">0L</code></td><td class="pdoc">the clock reading both windows open at, <code>0L</code> by default</td></tr></tbody></table>
+</article>
+</div>
+</article>
+<article class="api" id="Ticket" data-name="ticket">
+<header class="api__head">
+  <h3 class="api__name">Ticket</h3>
+  <span class="chip chip--kind">struct</span>
+  
+</header>
+<div class="api__doc"><p>A call the shedder let through. Exactly one of <code>pass</code> and <code>fail</code> settles it.</p></div>
+<p class="api__note">Held by the caller. Its fields are private; the methods below are the way in.</p>
+<div class="fns">
+
+<article class="fn" id="Ticket-fail" data-name="ticket::fail">
+  <div class="fn__sig"><code><span class="kw">pub</span> <span class="kw">fn</span> <span class="ty">Ticket</span>::fail(self : <span class="ty">Ticket</span>) -&gt; <span class="ty">Unit</span></code></div>
+  <div class="fn__doc"><p>The call failed. It leaves flight but says nothing about capacity.</p></div>
+  
+</article>
+
+<article class="fn" id="Ticket-pass" data-name="ticket::pass">
+  <div class="fn__sig"><code><span class="kw">pub</span> <span class="kw">fn</span> <span class="ty">Ticket</span>::pass(self : <span class="ty">Ticket</span>,&#8203; now : <span class="ty">Int64</span>) -&gt; <span class="ty">Unit</span></code></div>
+  <div class="fn__doc"><p>The call succeeded at <code>now</code>. Its response time counts towards what the server has shown it can do.</p></div>
+  <table class="params"><thead><tr><th>parameter</th><th>type</th><th>default</th><th>what it is</th></tr></thead><tbody><tr><td class="pname"><code>now</code></td><td class="ptype"><code>Int64</code></td><td class="pdef">—</td><td class="pdoc">the clock reading the call finished at; its response time counts towards capacity</td></tr></tbody></table>
+</article>
+</div>
+</article>
+</section>
 <section class="group" id="g03"><h2 class="group__t"><i>03</i>Rate and quota</h2>
 <article class="api" id="Bucket" data-name="bucket">
 <header class="api__head">
@@ -214,6 +314,16 @@ drop ×= (size - working) / size</pre>
 </article>
 </div>
 </article>
+<article class="api" id="Tokens" data-name="tokens">
+<header class="api__head">
+  <h3 class="api__name">Tokens</h3>
+  <span class="chip chip--kind">struct</span>
+  <span class="api__derived">derives Debug, Eq</span>
+</header>
+<div class="api__doc"><p>What a bucket holds at one instant: the tokens, and when they were last brought up to date.</p>
+<p>This is the bucket apart from its policy and its clock, which is what two processes sharing one allowance have to agree on. See <a class="ref" href="#Bucket::step"><code>Bucket::step</code></a>.</p></div>
+<table class="params"><thead><tr><th>field</th><th>type</th><th>what it is</th></tr></thead><tbody><tr><td class="pname"><code>tokens</code></td><td class="ptype"><code>Double</code></td><td class="pdoc">How many tokens are in the bucket.</td></tr><tr><td class="pname"><code>at</code></td><td class="ptype"><code>Int64</code></td><td class="pdoc">The clock reading <code>tokens</code> was brought up to date at.</td></tr></tbody></table>
+</article>
 <article class="api" id="Grant" data-name="grant">
 <header class="api__head">
   <h3 class="api__name">Grant</h3>
@@ -222,6 +332,55 @@ drop ×= (size - working) / size</pre>
 </header>
 <div class="api__doc"><p>What one call gets: whether it may go ahead, what the bucket holds afterwards, and how long a refused call has to wait.</p></div>
 <table class="params"><thead><tr><th>field</th><th>type</th><th>what it is</th></tr></thead><tbody><tr><td class="pname"><code>granted</code></td><td class="ptype"><code>Bool</code></td><td class="pdoc">Whether the call may go ahead.</td></tr><tr><td class="pname"><code>state</code></td><td class="ptype"><code>Tokens</code></td><td class="pdoc">The state to keep, whether the call went through or not.</td></tr><tr><td class="pname"><code>wait</code></td><td class="ptype"><code>@moondate.Span</code></td><td class="pdoc">Zero when granted; otherwise how long until the same call would be granted.</td></tr></tbody></table>
+</article>
+<article class="api" id="Sliding" data-name="sliding">
+<header class="api__head">
+  <h3 class="api__name">Sliding</h3>
+  <span class="chip chip--kind">struct</span>
+  
+</header>
+<div class="api__doc"><p>A sliding window counter: at most <code>quota</code> events in any <code>window</code> long stretch.</p>
+<p>Where a bucket smooths, a window counts. A quota of "a thousand a day" is a window, not a rate, and answering it with a bucket would let a client spend the whole day's allowance in the first minute.</p>
+<p>The stamps of the events in the window are kept, so the count is exact rather than the approximation a two-bucket scheme gives.</p></div>
+<p class="api__note">Held by the caller. Its fields are private; the methods below are the way in.</p>
+<div class="fns">
+
+<article class="fn" id="Sliding-acquire" data-name="sliding::acquire">
+  <div class="fn__sig"><code><span class="ty">Sliding</span>::acquire(… ) -&gt; ?</code></div>
+  
+  <table class="params"><thead><tr><th>parameter</th><th>type</th><th>default</th><th>what it is</th></tr></thead><tbody><tr><td class="pname"><code>…</code></td><td class="ptype"><code></code></td><td class="pdef">—</td><td class="pdoc"></td></tr></tbody></table>
+</article>
+
+<article class="fn" id="Sliding-left" data-name="sliding::left">
+  <div class="fn__sig"><code><span class="kw">pub</span> <span class="kw">fn</span> <span class="ty">Sliding</span>::left(self : <span class="ty">Sliding</span>,&#8203; now : <span class="ty">Int64</span>) -&gt; <span class="ty">Int32</span></code></div>
+  <div class="fn__doc"><p>How many events remain in the current window.</p></div>
+  <table class="params"><thead><tr><th>parameter</th><th>type</th><th>default</th><th>what it is</th></tr></thead><tbody><tr><td class="pname"><code>now</code></td><td class="ptype"><code>Int64</code></td><td class="pdef">—</td><td class="pdoc">the caller's clock reading, in nanoseconds</td></tr></tbody></table>
+</article>
+
+<article class="fn" id="Sliding-new" data-name="sliding::new">
+  <div class="fn__sig"><code><span class="kw">pub</span> <span class="kw">fn</span> <span class="ty">Sliding</span>::new(quota : <span class="ty">Int32</span>,&#8203; window : <span class="ty">@moondate.<span class="ty">Span</span></span>) -&gt; <span class="ty">Sliding</span></code></div>
+  <div class="fn__doc"><p>An empty window.</p></div>
+  <table class="params"><thead><tr><th>parameter</th><th>type</th><th>default</th><th>what it is</th></tr></thead><tbody><tr><td class="pname"><code>quota</code></td><td class="ptype"><code>Int32</code></td><td class="pdef">—</td><td class="pdoc">events allowed in any <code>window</code>-long stretch</td></tr><tr><td class="pname"><code>window</code></td><td class="ptype"><code>@moondate.Span</code></td><td class="pdef">—</td><td class="pdoc">the length of that stretch</td></tr></tbody></table>
+</article>
+
+<article class="fn" id="Sliding-next" data-name="sliding::next">
+  <div class="fn__sig"><code><span class="kw">pub</span> <span class="kw">fn</span> <span class="ty">Sliding</span>::next(self : <span class="ty">Sliding</span>,&#8203; now : <span class="ty">Int64</span>) -&gt; <span class="ty">@moondate.<span class="ty">Span</span></span></code></div>
+  <div class="fn__doc"><p>When the window will next have room, which is when its oldest event falls out.</p></div>
+  <table class="params"><thead><tr><th>parameter</th><th>type</th><th>default</th><th>what it is</th></tr></thead><tbody><tr><td class="pname"><code>now</code></td><td class="ptype"><code>Int64</code></td><td class="pdef">—</td><td class="pdoc">the caller's clock reading, in nanoseconds</td></tr></tbody></table>
+</article>
+
+<article class="fn" id="Sliding-release" data-name="sliding::release">
+  <div class="fn__sig"><code><span class="ty">Sliding</span>::release(… ) -&gt; ?</code></div>
+  
+  <table class="params"><thead><tr><th>parameter</th><th>type</th><th>default</th><th>what it is</th></tr></thead><tbody><tr><td class="pname"><code>…</code></td><td class="ptype"><code></code></td><td class="pdef">—</td><td class="pdoc"></td></tr></tbody></table>
+</article>
+
+<article class="fn" id="Sliding-take" data-name="sliding::take">
+  <div class="fn__sig"><code><span class="kw">pub</span> <span class="kw">fn</span> <span class="ty">Sliding</span>::take(self : <span class="ty">Sliding</span>,&#8203; now : <span class="ty">Int64</span>) -&gt; <span class="ty">Bool</span></code></div>
+  <div class="fn__doc"><p>Whether an event is within the quota now, counting it if it is.</p></div>
+  <table class="params"><thead><tr><th>parameter</th><th>type</th><th>default</th><th>what it is</th></tr></thead><tbody><tr><td class="pname"><code>now</code></td><td class="ptype"><code>Int64</code></td><td class="pdef">—</td><td class="pdoc">the caller's clock reading, in nanoseconds</td></tr></tbody></table>
+</article>
+</div>
 </article>
 <article class="api" id="Period" data-name="period">
 <header class="api__head">
@@ -464,6 +623,52 @@ drop ×= (size - working) / size</pre>
 </article>
 </section>
 <section class="group" id="g07"><h2 class="group__t"><i>07</i>Windows</h2>
+<article class="api" id="Window" data-name="window">
+<header class="api__head">
+  <h3 class="api__name">Window</h3>
+  <span class="chip chip--kind">struct</span>
+  
+</header>
+<div class="api__doc"><p>A rolling window: <code>size</code> buckets that together cover the last <code>window</code> of time, oldest dropping off as time moves on.</p>
+<p>The bucket type is the caller's. A breaker keeps a <a class="ref" href="#Tally"><code>Tally</code></a> of outcomes per bucket, a shedder a <a class="ref" href="#Total"><code>Total</code></a> of response times; anything with a <code>Default</code> can be a bucket, and the default is what a bucket is cleared back to.</p>
+<p>Time never moves on its own: every call carries the <code>now</code> it happens at. Writing at a later <code>now</code> clears the buckets the gap swept past; reading at a later <code>now</code> skips them without clearing, so a window nobody writes to still ages out, and two reads at the same <code>now</code> agree.</p></div>
+<p class="api__note">Held by the caller. Its fields are private; the methods below are the way in.</p>
+<div class="fns">
+
+<article class="fn" id="Window-each" data-name="window::each">
+  <div class="fn__sig"><code><span class="kw">pub</span> <span class="kw">fn</span>[<span class="ty">B</span>] <span class="ty">Window</span>::each(self : <span class="ty">Window</span>[<span class="ty">B</span>],&#8203; now : <span class="ty">Int64</span>,&#8203; f : (<span class="ty">B</span>) -&gt; <span class="ty">Unit</span>,&#8203; current~ : <span class="ty">Bool</span> = true) -&gt; <span class="ty">Unit</span></code></div>
+  <div class="fn__doc"><p>Visit the buckets still inside the window at <code>now</code>, oldest first.</p>
+<p>With <code>current</code> false the bucket <code>now</code> falls in is left out: it has seen only part of its time, and a reading that takes the busiest or the fastest bucket should not compare a partial one against whole ones.</p></div>
+  <table class="params"><thead><tr><th>parameter</th><th>type</th><th>default</th><th>what it is</th></tr></thead><tbody><tr><td class="pname"><code>now</code></td><td class="ptype"><code>Int64</code></td><td class="pdef">—</td><td class="pdoc">the caller's clock reading, in nanoseconds</td></tr><tr><td class="pname"><code>f</code></td><td class="ptype"><code>(B) -&gt; Unit</code></td><td class="pdef">—</td><td class="pdoc">called once per live bucket, oldest first</td></tr><tr><td class="pname"><code>current</code><i class="lab">~</i></td><td class="ptype"><code>Bool</code></td><td class="pdef"><code class="dflt">true</code></td><td class="pdoc">whether to include the bucket <code>now</code> falls in, <code>true</code> by default</td></tr></tbody></table>
+</article>
+
+<article class="fn" id="Window-new" data-name="window::new">
+  <div class="fn__sig"><code><span class="kw">pub</span> <span class="kw">fn</span>[<span class="ty">B</span> : <span class="ty">Default</span>] <span class="ty">Window</span>::new(size~ : <span class="ty">Int32</span>,&#8203; window~ : <span class="ty">@moondate.<span class="ty">Span</span></span>,&#8203; now~ : <span class="ty">Int64</span> = 0L) -&gt; <span class="ty">Window</span>[<span class="ty">B</span>]</code></div>
+  <div class="fn__doc"><p>An empty window of <code>size</code> buckets spanning <code>window</code>, its first bucket opening at <code>now</code>.</p>
+<p>A size below one is raised to one, and so is a bucket narrower than a nanosecond.</p></div>
+  <table class="params"><thead><tr><th>parameter</th><th>type</th><th>default</th><th>what it is</th></tr></thead><tbody><tr><td class="pname"><code>size</code><i class="lab">~</i></td><td class="ptype"><code>Int32</code></td><td class="pdef">—</td><td class="pdoc">how many buckets; anything under one is raised to one</td></tr><tr><td class="pname"><code>window</code><i class="lab">~</i></td><td class="ptype"><code>@moondate.Span</code></td><td class="pdef">—</td><td class="pdoc">how much time the buckets together cover</td></tr><tr><td class="pname"><code>now</code><i class="lab">~</i></td><td class="ptype"><code>Int64</code></td><td class="pdef"><code class="dflt">0L</code></td><td class="pdoc">the clock reading the first bucket opens at, <code>0L</code> by default</td></tr></tbody></table>
+</article>
+
+<article class="fn" id="Window-size" data-name="window::size">
+  <div class="fn__sig"><code><span class="kw">pub</span> <span class="kw">fn</span>[<span class="ty">B</span>] <span class="ty">Window</span>::size(self : <span class="ty">Window</span>[<span class="ty">B</span>]) -&gt; <span class="ty">Int32</span></code></div>
+  <div class="fn__doc"><p>How many buckets the window has.</p></div>
+  
+</article>
+
+<article class="fn" id="Window-slot" data-name="window::slot">
+  <div class="fn__sig"><code><span class="kw">pub</span> <span class="kw">fn</span>[<span class="ty">B</span> : <span class="ty">Default</span>] <span class="ty">Window</span>::slot(self : <span class="ty">Window</span>[<span class="ty">B</span>],&#8203; now : <span class="ty">Int64</span>) -&gt; <span class="ty">B</span></code></div>
+  <div class="fn__doc"><p>The bucket <code>now</code> falls in, for the caller to add to.</p>
+<p>The buckets the gap since the last write swept past are cleared first. The head is snapped back to a bucket boundary, so buckets keep their width rather than drifting with the arrival time of each write.</p></div>
+  <table class="params"><thead><tr><th>parameter</th><th>type</th><th>default</th><th>what it is</th></tr></thead><tbody><tr><td class="pname"><code>now</code></td><td class="ptype"><code>Int64</code></td><td class="pdef">—</td><td class="pdoc">the caller's clock reading, in nanoseconds</td></tr></tbody></table>
+</article>
+
+<article class="fn" id="Window-width" data-name="window::width">
+  <div class="fn__sig"><code><span class="kw">pub</span> <span class="kw">fn</span>[<span class="ty">B</span>] <span class="ty">Window</span>::width(self : <span class="ty">Window</span>[<span class="ty">B</span>]) -&gt; <span class="ty">@moondate.<span class="ty">Span</span></span></code></div>
+  <div class="fn__doc"><p>How much time one bucket covers.</p></div>
+  
+</article>
+</div>
+</article>
 <article class="api" id="Outcome" data-name="outcome">
 <header class="api__head">
   <h3 class="api__name">Outcome</h3>
@@ -473,6 +678,41 @@ drop ×= (size - working) / size</pre>
 <div class="api__doc"><p>How a call ended, as a breaker records it.</p>
 <p>A <code>Drop</code> is a call refused before it ran: traffic, but neither a success nor a failure of whatever is downstream.</p></div>
 <ul class="variants"><li><code>Success</code></li><li><code>Failure</code></li><li><code>Drop</code></li></ul>
+</article>
+<article class="api" id="Tally" data-name="tally">
+<header class="api__head">
+  <h3 class="api__name">Tally</h3>
+  <span class="chip chip--kind">struct</span>
+  <span class="api__derived">derives Debug, Default, Eq</span>
+</header>
+<div class="api__doc"><p>Outcomes counted in one bucket.</p>
+<p><code>total</code> counts every call including the dropped ones, so a bucket being throttled still reads as busy rather than idle.</p></div>
+<p class="api__note">Held by the caller. Its fields are private; the methods below are the way in.</p>
+<div class="fns">
+
+<article class="fn" id="Tally-add" data-name="tally::add">
+  <div class="fn__sig"><code><span class="kw">pub</span> <span class="kw">fn</span> <span class="ty">Tally</span>::add(self : <span class="ty">Tally</span>,&#8203; o : <span class="ty">Outcome</span>) -&gt; <span class="ty">Unit</span></code></div>
+  <div class="fn__doc"><p>Count one call ending as <code>o</code>.</p></div>
+  <table class="params"><thead><tr><th>parameter</th><th>type</th><th>default</th><th>what it is</th></tr></thead><tbody><tr><td class="pname"><code>o</code></td><td class="ptype"><code>Outcome</code></td><td class="pdef">—</td><td class="pdoc">how the call ended</td></tr></tbody></table>
+</article>
+</div>
+</article>
+<article class="api" id="Total" data-name="total">
+<header class="api__head">
+  <h3 class="api__name">Total</h3>
+  <span class="chip chip--kind">struct</span>
+  <span class="api__derived">derives Debug, Default, Eq</span>
+</header>
+<div class="api__doc"><p>A sum and how many values went into it, which is a mean once <code>count</code> is positive.</p></div>
+<p class="api__note">Held by the caller. Its fields are private; the methods below are the way in.</p>
+<div class="fns">
+
+<article class="fn" id="Total-add" data-name="total::add">
+  <div class="fn__sig"><code><span class="kw">pub</span> <span class="kw">fn</span> <span class="ty">Total</span>::add(self : <span class="ty">Total</span>,&#8203; v : <span class="ty">Int64</span>) -&gt; <span class="ty">Unit</span></code></div>
+  <div class="fn__doc"><p>Add one value.</p></div>
+  <table class="params"><thead><tr><th>parameter</th><th>type</th><th>default</th><th>what it is</th></tr></thead><tbody><tr><td class="pname"><code>v</code></td><td class="ptype"><code>Int64</code></td><td class="pdef">—</td><td class="pdoc">the value to fold into the sum</td></tr></tbody></table>
+</article>
+</div>
 </article>
 </section>
 <section class="group" id="gvalues"><h2 class="group__t"><i>08</i>Presets</h2>
@@ -833,13 +1073,148 @@ drop ×= (size - working) / size</pre>
 <div class="api__doc"><p>A pure, composable, Sans-I/O retry, polling and backoff schedule forming a distributive lattice under <code>&amp;</code> (intersection: both continue, max delay) and <code>|</code> (union: either continues, min delay), plus sequential composition <code>then</code>.</p>
 <p>Nothing reads a clock or random generator; callers supply <code>now</code> (nanoseconds) and <code>random</code> in <code>[0, 1)</code> to <a class="ref" href="#ScheduleRunner::next"><code>ScheduleRunner::next</code></a>.</p></div>
 <p class="api__note">Held by the caller. Its fields are private; the methods below are the way in.</p>
+<div class="fns">
+
+<article class="fn" id="Schedule-delays" data-name="schedule::delays">
+  <div class="fn__sig"><code><span class="kw">pub</span> <span class="kw">fn</span>[<span class="ty">In</span>,&#8203; <span class="ty">Out</span>] <span class="ty">Schedule</span>::delays(self : <span class="ty">Schedule</span>[<span class="ty">In</span>,&#8203; <span class="ty">Out</span>],&#8203; inputs : <span class="ty">ArrayView</span>[<span class="ty">In</span>],&#8203; randoms~ : <span class="ty">ArrayView</span>[<span class="ty">Double</span>] = [][:],&#8203; step_ns~ : <span class="ty">Int64</span> = 0L) -&gt; <span class="ty">Array</span>[<span class="ty">@moondate.<span class="ty">Span</span></span>]</code></div>
+  <div class="fn__doc"><p>Evaluates a schedule over <code>inputs</code> and collects every delay while <code>cont</code> is true.</p></div>
+  <table class="params"><thead><tr><th>parameter</th><th>type</th><th>default</th><th>what it is</th></tr></thead><tbody><tr><td class="pname"><code>inputs</code></td><td class="ptype"><code>ArrayView[In]</code></td><td class="pdef">—</td><td class="pdoc"></td></tr><tr><td class="pname"><code>randoms</code><i class="lab">~</i></td><td class="ptype"><code>ArrayView[Double]</code></td><td class="pdef"><code class="dflt">[][:]</code></td><td class="pdoc"></td></tr><tr><td class="pname"><code>step_ns</code><i class="lab">~</i></td><td class="ptype"><code>Int64</code></td><td class="pdef"><code class="dflt">0L</code></td><td class="pdoc"></td></tr></tbody></table>
+</article>
+
+<article class="fn" id="Schedule-exponential" data-name="schedule::exponential">
+  <div class="fn__sig"><code><span class="kw">pub</span> <span class="kw">fn</span>[<span class="ty">In</span>] <span class="ty">Schedule</span>::exponential(base : <span class="ty">@moondate.<span class="ty">Span</span></span>,&#8203; factor~ : <span class="ty">Double</span> = <span class="nu">2.0</span>,&#8203; cap~ : <span class="ty">@moondate.<span class="ty">Span</span></span> = <span class="ty">@moondate.<span class="ty">Span</span></span>::new(seconds=60L)</code></div>
+  <div class="fn__doc"><p>Exponential delay starting at <code>base</code>, multiplied by <code>factor</code> each step and clamped at <code>cap</code> (defaults to 60 seconds).</p></div>
+  <table class="params"><thead><tr><th>parameter</th><th>type</th><th>default</th><th>what it is</th></tr></thead><tbody><tr><td class="pname"><code>base</code></td><td class="ptype"><code>@moondate.Span</code></td><td class="pdef">—</td><td class="pdoc"></td></tr><tr><td class="pname"><code>factor</code><i class="lab">~</i></td><td class="ptype"><code>Double</code></td><td class="pdef"><code class="dflt">2.0</code></td><td class="pdoc"></td></tr><tr><td class="pname"><code>cap</code><i class="lab">~</i></td><td class="ptype"><code>@moondate.Span</code></td><td class="pdef"><code class="dflt">@moondate.Span::new(seconds=60L</code></td><td class="pdoc"></td></tr></tbody></table>
+</article>
+
+<article class="fn" id="Schedule-fibonacci" data-name="schedule::fibonacci">
+  <div class="fn__sig"><code><span class="kw">pub</span> <span class="kw">fn</span>[<span class="ty">In</span>] <span class="ty">Schedule</span>::fibonacci(base : <span class="ty">@moondate.<span class="ty">Span</span></span>,&#8203; cap~ : <span class="ty">@moondate.<span class="ty">Span</span></span> = <span class="ty">@moondate.<span class="ty">Span</span></span>::new(seconds=60L)</code></div>
+  <div class="fn__doc"><p>Fibonacci-growing delay starting at <code>base</code>, clamped at <code>cap</code>.</p></div>
+  <table class="params"><thead><tr><th>parameter</th><th>type</th><th>default</th><th>what it is</th></tr></thead><tbody><tr><td class="pname"><code>base</code></td><td class="ptype"><code>@moondate.Span</code></td><td class="pdef">—</td><td class="pdoc"></td></tr><tr><td class="pname"><code>cap</code><i class="lab">~</i></td><td class="ptype"><code>@moondate.Span</code></td><td class="pdef"><code class="dflt">@moondate.Span::new(seconds=60L</code></td><td class="pdoc"></td></tr></tbody></table>
+</article>
+
+<article class="fn" id="Schedule-forever" data-name="schedule::forever">
+  <div class="fn__sig"><code><span class="kw">pub</span> <span class="kw">fn</span>[<span class="ty">In</span>] <span class="ty">Schedule</span>::forever() -&gt; <span class="ty">Schedule</span>[<span class="ty">In</span>,&#8203; <span class="ty">Int32</span>]</code></div>
+  <div class="fn__doc"><p>Continues forever with zero delay, outputting the 0-based attempt index.</p></div>
+  
+</article>
+
+<article class="fn" id="Schedule-jittered" data-name="schedule::jittered">
+  <div class="fn__sig"><code><span class="kw">pub</span> <span class="kw">fn</span>[<span class="ty">In</span>,&#8203; <span class="ty">Out</span>] <span class="ty">Schedule</span>::jittered(self : <span class="ty">Schedule</span>[<span class="ty">In</span>,&#8203; <span class="ty">Out</span>],&#8203; jitter : <span class="ty">Jitter</span>) -&gt; <span class="ty">Schedule</span>[<span class="ty">In</span>,&#8203; <span class="ty">Out</span>]</code></div>
+  <div class="fn__doc"><p>Applies a <a class="ref" href="#Jitter"><code>Jitter</code></a> strategy to delays emitted by <code>self</code>.</p></div>
+  <table class="params"><thead><tr><th>parameter</th><th>type</th><th>default</th><th>what it is</th></tr></thead><tbody><tr><td class="pname"><code>jitter</code></td><td class="ptype"><code>Jitter</code></td><td class="pdef">—</td><td class="pdoc"></td></tr></tbody></table>
+</article>
+
+<article class="fn" id="Schedule-map" data-name="schedule::map">
+  <div class="fn__sig"><code><span class="kw">pub</span> <span class="kw">fn</span>[<span class="ty">In</span>,&#8203; <span class="ty">A</span>,&#8203; <span class="ty">B</span>] <span class="ty">Schedule</span>::map(self : <span class="ty">Schedule</span>[<span class="ty">In</span>,&#8203; <span class="ty">A</span>],&#8203; f : (<span class="ty">A</span>) -&gt; <span class="ty">B</span>) -&gt; <span class="ty">Schedule</span>[<span class="ty">In</span>,&#8203; <span class="ty">B</span>]</code></div>
+  <div class="fn__doc"><p>Transforms the step output produced by <code>self</code>.</p></div>
+  <table class="params"><thead><tr><th>parameter</th><th>type</th><th>default</th><th>what it is</th></tr></thead><tbody><tr><td class="pname"><code>f</code></td><td class="ptype"><code>(A) -&gt; B</code></td><td class="pdef">—</td><td class="pdoc"></td></tr></tbody></table>
+</article>
+
+<article class="fn" id="Schedule-max_elapsed" data-name="schedule::max_elapsed">
+  <div class="fn__sig"><code><span class="kw">pub</span> <span class="kw">fn</span>[<span class="ty">In</span>,&#8203; <span class="ty">Out</span>] <span class="ty">Schedule</span>::max_elapsed(self : <span class="ty">Schedule</span>[<span class="ty">In</span>,&#8203; <span class="ty">Out</span>],&#8203; limit : <span class="ty">@moondate.<span class="ty">Span</span></span>) -&gt; <span class="ty">Schedule</span>[<span class="ty">In</span>,&#8203; <span class="ty">Out</span>]</code></div>
+  <div class="fn__doc"><p>Stops once total elapsed time since <code>start(now~)</code> reaches <code>limit</code>.</p></div>
+  <table class="params"><thead><tr><th>parameter</th><th>type</th><th>default</th><th>what it is</th></tr></thead><tbody><tr><td class="pname"><code>limit</code></td><td class="ptype"><code>@moondate.Span</code></td><td class="pdef">—</td><td class="pdoc"></td></tr></tbody></table>
+</article>
+
+<article class="fn" id="Schedule-once" data-name="schedule::once">
+  <div class="fn__sig"><code><span class="kw">pub</span> <span class="kw">fn</span>[<span class="ty">In</span>] <span class="ty">Schedule</span>::once() -&gt; <span class="ty">Schedule</span>[<span class="ty">In</span>,&#8203; <span class="ty">Unit</span>]</code></div>
+  <div class="fn__doc"><p>Stops immediately after zero delays (<code>cont: false</code>, <code>delay: 0</code>).</p></div>
+  
+</article>
+
+<article class="fn" id="Schedule-recurs" data-name="schedule::recurs">
+  <div class="fn__sig"><code><span class="kw">pub</span> <span class="kw">fn</span>[<span class="ty">In</span>] <span class="ty">Schedule</span>::recurs(limit : <span class="ty">Int32</span>) -&gt; <span class="ty">Schedule</span>[<span class="ty">In</span>,&#8203; <span class="ty">Int32</span>]</code></div>
+  <div class="fn__doc"><p>Continues up to <code>limit</code> retries with zero delay, outputting the 0-based step.</p></div>
+  <table class="params"><thead><tr><th>parameter</th><th>type</th><th>default</th><th>what it is</th></tr></thead><tbody><tr><td class="pname"><code>limit</code></td><td class="ptype"><code>Int32</code></td><td class="pdef">—</td><td class="pdoc"></td></tr></tbody></table>
+</article>
+
+<article class="fn" id="Schedule-spaced" data-name="schedule::spaced">
+  <div class="fn__sig"><code><span class="kw">pub</span> <span class="kw">fn</span>[<span class="ty">In</span>] <span class="ty">Schedule</span>::spaced(interval : <span class="ty">@moondate.<span class="ty">Span</span></span>) -&gt; <span class="ty">Schedule</span>[<span class="ty">In</span>,&#8203; <span class="ty">Int32</span>]</code></div>
+  <div class="fn__doc"><p>Continues forever with a constant <code>interval</code> delay between steps.</p></div>
+  <table class="params"><thead><tr><th>parameter</th><th>type</th><th>default</th><th>what it is</th></tr></thead><tbody><tr><td class="pname"><code>interval</code></td><td class="ptype"><code>@moondate.Span</code></td><td class="pdef">—</td><td class="pdoc"></td></tr></tbody></table>
+</article>
+
+<article class="fn" id="Schedule-start" data-name="schedule::start">
+  <div class="fn__sig"><code><span class="kw">pub</span> <span class="kw">fn</span>[<span class="ty">In</span>,&#8203; <span class="ty">Out</span>] <span class="ty">Schedule</span>::start(self : <span class="ty">Schedule</span>[<span class="ty">In</span>,&#8203; <span class="ty">Out</span>],&#8203; now~ : <span class="ty">Int64</span> = 0L) -&gt; <span class="ty">ScheduleRunner</span>[<span class="ty">In</span>,&#8203; <span class="ty">Out</span>]</code></div>
+  <div class="fn__doc"><p>Starts a stateful <a class="ref" href="#ScheduleRunner"><code>ScheduleRunner</code></a> anchored at <code>now</code> (nanoseconds).</p></div>
+  <table class="params"><thead><tr><th>parameter</th><th>type</th><th>default</th><th>what it is</th></tr></thead><tbody><tr><td class="pname"><code>now</code><i class="lab">~</i></td><td class="ptype"><code>Int64</code></td><td class="pdef"><code class="dflt">0L</code></td><td class="pdoc"></td></tr></tbody></table>
+</article>
+
+<article class="fn" id="Schedule-then" data-name="schedule::then">
+  <div class="fn__sig"><code><span class="kw">pub</span> <span class="kw">fn</span>[<span class="ty">In</span>,&#8203; <span class="ty">Out</span>] <span class="ty">Schedule</span>::then(self : <span class="ty">Schedule</span>[<span class="ty">In</span>,&#8203; <span class="ty">Out</span>],&#8203; next : <span class="ty">Schedule</span>[<span class="ty">In</span>,&#8203; <span class="ty">Out</span>]) -&gt; <span class="ty">Schedule</span>[<span class="ty">In</span>,&#8203; <span class="ty">Out</span>]</code></div>
+  <div class="fn__doc"><p>Sequential composition: runs <code>self</code> until it stops, then switches to <code>next</code>.</p></div>
+  <table class="params"><thead><tr><th>parameter</th><th>type</th><th>default</th><th>what it is</th></tr></thead><tbody><tr><td class="pname"><code>next</code></td><td class="ptype"><code>Schedule[In, Out]</code></td><td class="pdef">—</td><td class="pdoc"></td></tr></tbody></table>
+</article>
+
+<article class="fn" id="Schedule-while_input" data-name="schedule::while_input">
+  <div class="fn__sig"><code><span class="kw">pub</span> <span class="kw">fn</span>[<span class="ty">In</span>,&#8203; <span class="ty">Out</span>] <span class="ty">Schedule</span>::while_input(self : <span class="ty">Schedule</span>[<span class="ty">In</span>,&#8203; <span class="ty">Out</span>],&#8203; pred : (<span class="ty">In</span>) -&gt; <span class="ty">Bool</span>) -&gt; <span class="ty">Schedule</span>[<span class="ty">In</span>,&#8203; <span class="ty">Out</span>]</code></div>
+  <div class="fn__doc"><p>Continues only while <code>pred(input)</code> holds.</p></div>
+  <table class="params"><thead><tr><th>parameter</th><th>type</th><th>default</th><th>what it is</th></tr></thead><tbody><tr><td class="pname"><code>pred</code></td><td class="ptype"><code>(In) -&gt; Bool</code></td><td class="pdef">—</td><td class="pdoc"></td></tr></tbody></table>
+</article>
+</div>
+</article>
+<article class="api" id="ScheduleDecision" data-name="scheduledecision">
+<header class="api__head">
+  <h3 class="api__name">ScheduleDecision</h3>
+  <span class="chip chip--kind">struct</span>
+  <span class="api__derived">derives Debug, Eq</span>
+</header>
+<div class="api__doc"><p>One step outcome produced by stepping a <a class="ref" href="#Schedule"><code>Schedule</code></a>.</p>
+<p><code>cont</code> tells the caller whether another attempt should proceed after waiting <code>delay</code>. <code>output</code> carries the schedule-specific value for that step (such as attempt count, remaining budget, or mapped summary).</p></div>
+<table class="params"><thead><tr><th>field</th><th>type</th><th>what it is</th></tr></thead><tbody><tr><td class="pname"><code>cont</code></td><td class="ptype"><code>Bool</code></td><td class="pdoc"></td></tr><tr><td class="pname"><code>delay</code></td><td class="ptype"><code>@moondate.Span</code></td><td class="pdoc"></td></tr><tr><td class="pname"><code>output</code></td><td class="ptype"><code>Out</code></td><td class="pdoc"></td></tr></tbody></table>
+</article>
+<article class="api" id="ScheduleRunner" data-name="schedulerunner">
+<header class="api__head">
+  <h3 class="api__name">ScheduleRunner</h3>
+  <span class="chip chip--kind">struct</span>
+  
+</header>
+<div class="api__doc"><p>Stateful execution cursor created by <a class="ref" href="#Schedule::start"><code>Schedule::start</code></a>.</p></div>
+<p class="api__note">Held by the caller. Its fields are private; the methods below are the way in.</p>
+<div class="fns">
+
+<article class="fn" id="ScheduleRunner-next" data-name="schedulerunner::next">
+  <div class="fn__sig"><code><span class="kw">pub</span> <span class="kw">fn</span>[<span class="ty">In</span>,&#8203; <span class="ty">Out</span>] <span class="ty">ScheduleRunner</span>::next(self : <span class="ty">ScheduleRunner</span>[<span class="ty">In</span>,&#8203; <span class="ty">Out</span>],&#8203; input : <span class="ty">In</span>,&#8203; now~ : <span class="ty">Int64</span> = 0L,&#8203; random~ : <span class="ty">Double</span> = <span class="nu">0.0</span>) -&gt; <span class="ty">ScheduleDecision</span>[<span class="ty">Out</span>]</code></div>
+  <div class="fn__doc"><p>Advances the schedule by one observation <code>input</code> at <code>now</code> (nanoseconds).</p></div>
+  <table class="params"><thead><tr><th>parameter</th><th>type</th><th>default</th><th>what it is</th></tr></thead><tbody><tr><td class="pname"><code>input</code></td><td class="ptype"><code>In</code></td><td class="pdef">—</td><td class="pdoc"></td></tr><tr><td class="pname"><code>now</code><i class="lab">~</i></td><td class="ptype"><code>Int64</code></td><td class="pdef"><code class="dflt">0L</code></td><td class="pdoc"></td></tr><tr><td class="pname"><code>random</code><i class="lab">~</i></td><td class="ptype"><code>Double</code></td><td class="pdef"><code class="dflt">0.0</code></td><td class="pdoc"></td></tr></tbody></table>
+</article>
+</div>
+</article>
+<article class="api" id="Usage" data-name="usage">
+<header class="api__head">
+  <h3 class="api__name">Usage</h3>
+  <span class="chip chip--kind">struct</span>
+  <span class="api__derived">derives Debug, Eq</span>
+</header>
+<div class="api__doc"><p>Where a <a class="ref" href="#Period"><code>Period</code></a> stands: when the open period started, if one is open, and how many events it has counted. This is the whole of a period's state, and what a store shared by several processes holds.</p></div>
+<table class="params"><thead><tr><th>field</th><th>type</th><th>what it is</th></tr></thead><tbody><tr><td class="pname"><code>start</code></td><td class="ptype"><code>Int64?</code></td><td class="pdoc">When the open period started on the caller's clock, <code>None</code> before the first event and after a period has closed.</td></tr><tr><td class="pname"><code>used</code></td><td class="ptype"><code>Int32</code></td><td class="pdoc">Events counted in the open period.</td></tr></tbody></table>
+</article>
+<article class="api" id="Vegas" data-name="vegas">
+<header class="api__head">
+  <h3 class="api__name">Vegas</h3>
+  <span class="chip chip--kind">struct</span>
+  <span class="api__derived">derives Debug, Eq</span>
+</header>
+<div class="api__doc"><p>TCP Vegas carried over to requests: the shortest response time seen is the time with no queue, and how far a call's time is over it says how many calls are queued. A short queue grows the limit, a long one shrinks it.</p>
+<p>The thresholds scale with the limit: each is a multiple of the limit's decimal logarithm, rounded down and at least one, so a limit of 10 and one of 10 000 react in proportion.</p>
+<p>The preset is <a class="ref" href="#vegas"><code>vegas</code></a>. Build another with <a class="ref" href="#Vegas::new"><code>Vegas::new</code></a>, or update one in place with <code>{ ..vegas, smoothing: 0.5 }</code>.</p></div>
+<table class="params"><thead><tr><th>field</th><th>type</th><th>what it is</th></tr></thead><tbody><tr><td class="pname"><code>initial</code></td><td class="ptype"><code>Int32</code></td><td class="pdoc">The limit before any call has finished.</td></tr><tr><td class="pname"><code>max</code></td><td class="ptype"><code>Int32</code></td><td class="pdoc">The limit never goes over this.</td></tr><tr><td class="pname"><code>smoothing</code></td><td class="ptype"><code>Double</code></td><td class="pdoc">How far towards each new estimate the limit moves, from 0 to 1.</td></tr><tr><td class="pname"><code>alpha</code></td><td class="ptype"><code>Int32</code></td><td class="pdoc">Under this many queued calls, times the logarithm, the limit grows by one step.</td></tr><tr><td class="pname"><code>beta</code></td><td class="ptype"><code>Int32</code></td><td class="pdoc">Over this many queued calls, times the logarithm, the limit shrinks by one step.</td></tr><tr><td class="pname"><code>threshold</code></td><td class="ptype"><code>Int32</code></td><td class="pdoc">At or under this many queued calls, times the logarithm, the limit grows by <code>beta</code> at once.</td></tr><tr><td class="pname"><code>step</code></td><td class="ptype"><code>Int32</code></td><td class="pdoc">How much one step moves the limit, times the logarithm.</td></tr><tr><td class="pname"><code>probe</code></td><td class="ptype"><code>Int32</code></td><td class="pdoc">The time with no queue is measured again after about this many calls per unit of limit, so a slower backend raises the floor it is judged against.</td></tr></tbody></table>
+<div class="fns">
+
+<article class="fn" id="Vegas-new" data-name="vegas::new">
+  <div class="fn__sig"><code><span class="kw">pub</span> <span class="kw">fn</span> <span class="ty">Vegas</span>::new(initial~ : <span class="ty">Int32</span> = vegas.initial,&#8203; max~ : <span class="ty">Int32</span> = vegas.max,&#8203; smoothing~ : <span class="ty">Double</span> = vegas.smoothing,&#8203; alpha~ : <span class="ty">Int32</span> = vegas.alpha,&#8203; beta~ : <span class="ty">Int32</span> = vegas.beta,&#8203; threshold~ : <span class="ty">Int32</span> = vegas.threshold,&#8203; step~ : <span class="ty">Int32</span> = vegas.step,&#8203; probe~ : <span class="ty">Int32</span> = vegas.probe) -&gt; <span class="ty">Vegas</span></code></div>
+  <div class="fn__doc"><p>A rule by name, every knob with the preset's value.</p></div>
+  <table class="params"><thead><tr><th>parameter</th><th>type</th><th>default</th><th>what it is</th></tr></thead><tbody><tr><td class="pname"><code>initial</code><i class="lab">~</i></td><td class="ptype"><code>Int32</code></td><td class="pdef"><code class="dflt">vegas.initial</code></td><td class="pdoc">the limit before any call has finished, <code>20</code> in the preset</td></tr><tr><td class="pname"><code>max</code><i class="lab">~</i></td><td class="ptype"><code>Int32</code></td><td class="pdef"><code class="dflt">vegas.max</code></td><td class="pdoc">the most the limit goes to, <code>1000</code> in the preset</td></tr><tr><td class="pname"><code>smoothing</code><i class="lab">~</i></td><td class="ptype"><code>Double</code></td><td class="pdef"><code class="dflt">vegas.smoothing</code></td><td class="pdoc">how far towards each new estimate the limit moves, <code>1.0</code> in the preset</td></tr><tr><td class="pname"><code>alpha</code><i class="lab">~</i></td><td class="ptype"><code>Int32</code></td><td class="pdef"><code class="dflt">vegas.alpha</code></td><td class="pdoc">queued calls under which the limit grows a step, times the logarithm, <code>3</code> in the preset</td></tr><tr><td class="pname"><code>beta</code><i class="lab">~</i></td><td class="ptype"><code>Int32</code></td><td class="pdef"><code class="dflt">vegas.beta</code></td><td class="pdoc">queued calls over which the limit shrinks a step, times the logarithm, <code>6</code> in the preset</td></tr><tr><td class="pname"><code>threshold</code><i class="lab">~</i></td><td class="ptype"><code>Int32</code></td><td class="pdef"><code class="dflt">vegas.threshold</code></td><td class="pdoc">queued calls at or under which the limit grows by <code>beta</code>, times the logarithm, <code>1</code> in the preset</td></tr><tr><td class="pname"><code>step</code><i class="lab">~</i></td><td class="ptype"><code>Int32</code></td><td class="pdef"><code class="dflt">vegas.step</code></td><td class="pdoc">one step, times the logarithm, <code>1</code> in the preset</td></tr><tr><td class="pname"><code>probe</code><i class="lab">~</i></td><td class="ptype"><code>Int32</code></td><td class="pdef"><code class="dflt">vegas.probe</code></td><td class="pdoc">calls per unit of limit between measurements of the no-queue time, <code>30</code> in the preset</td></tr></tbody></table>
+</article>
+</div>
 </article>
 </section>
   </main>
 </div>
 
 <footer class="foot shell">
-  <span>moonward 0.3.6</span>
+  <span>moonward 0.4.0</span>
   <span>Apache-2.0</span>
   <a href="https://github.com/moonbitstack/moonward">GitHub</a>
   <a href="https://mooncakes.io/docs/moonbitstack/moonward">mooncakes</a>
