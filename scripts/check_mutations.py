@@ -100,19 +100,19 @@ MUTATIONS: list[tuple[str, str, str, str]] = [
         "a partition is dropped by first use rather than last use",
     ),
     (
-        "error_class.mbt",
+        "class.mbt",
         "  match self {\n    Refused => false\n    Exceeded | Broken => true\n  }",
         "  match self {\n    Refused => true\n    Exceeded | Broken => true\n  }",
         "Refused errors are retried instead of rejected immediately",
     ),
     (
-        "error_class.mbt",
+        "class.mbt",
         "  match self {\n    Broken => true\n    Refused | Exceeded => false\n  }",
         "  match self {\n    Broken => false\n    Refused | Exceeded => false\n  }",
         "Broken errors never trip the circuit breaker",
     ),
     (
-        "error_class.mbt",
+        "class.mbt",
         "  if self.rank() >= other.rank() {",
         "  if self.rank() <= other.rank() {",
         "ErrorClass::join takes the weaker class instead of the stronger",
