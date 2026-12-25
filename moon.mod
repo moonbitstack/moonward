@@ -1,6 +1,6 @@
 name = "moonbitstack/moonward"
 
-version = "0.4.1"
+version = "0.4.2"
 
 readme = "README.md"
 
@@ -32,7 +32,7 @@ description = "Resilience for MoonBit without I/O: circuit breaking, load sheddi
 source = "src"
 
 import {
-  "moonbitstack/moondate@0.3.0",
+  "moonbitstack/moondate@0.4.0",
   "moonbitstack/moonknob@0.4.0",
   "moonbitlang/async@0.22.11",
 }
