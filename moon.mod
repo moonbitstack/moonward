@@ -1,6 +1,6 @@
 name = "moonbitstack/moonward"
 
-version = "0.4.0"
+version = "0.4.1"
 
 readme = "README.md"
 
@@ -33,5 +33,6 @@ source = "src"
 
 import {
   "moonbitstack/moondate@0.3.0",
-  "moonbitstack/moonknob@0.3.1",
+  "moonbitstack/moonknob@0.4.0",
+  "moonbitlang/async@0.22.11",
 }

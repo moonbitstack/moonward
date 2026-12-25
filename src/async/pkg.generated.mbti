@@ -1,0 +1,29 @@
+// Generated file, DON'T EDIT IT
+package "moonbitstack/moonward/async"
+
+import {
+  "moonbitstack/moondate",
+  "moonbitstack/moonward",
+}
+
+// Values
+pub async fn[R] retry(@moonward.Backoff, async () -> R, (Error) -> @moonward.ErrorClass, random? : (Int32) -> Double, sleep? : async (@moondate.Span) -> Unit) -> R
+
+pub async fn[R, Out] retry_schedule(@moonward.Schedule[@moonward.ErrorClass, Out], now~ : () -> Int64, async () -> R, (Error) -> @moonward.ErrorClass, random? : (Int32) -> Double, sleep? : async (@moondate.Span) -> Unit) -> R
+
+pub async fn[R] with_deadline(@moonward.Deadline, now~ : () -> Int64, async () -> R) -> R?
+
+// Errors
+
+// Types and methods
+pub struct AsyncGate {
+  inner : @moonward.Gate
+}
+pub fn AsyncGate::flying(Self) -> Int32
+pub fn AsyncGate::limit(Self) -> Int32
+pub fn AsyncGate::new(Int32) -> Self
+pub async fn[R] AsyncGate::try_with_permit(Self, async () -> R) -> R?
+
+// Type aliases
+
+// Traits

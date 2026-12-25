@@ -1,0 +1,9 @@
+import {
+  "moonbitstack/moonward",
+  "moonbitstack/moondate",
+  "moonbitlang/async" @masync,
+}
+
+options(
+  targets: { "async_wbtest.mbt": [ "native", "wasm", "js" ] },
+)
