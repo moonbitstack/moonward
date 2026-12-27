@@ -4,7 +4,19 @@ package "moonbitstack/moonward/laws"
 // Values
 pub fn law_backoff_bounded(Int32, Int32) -> Bool
 
+pub fn law_backoff_bounded_i64(Int64, Int64) -> Bool
+
 pub fn law_bucket_refill_cap(Int32, Int32, Int32) -> Bool
+
+pub fn law_bucket_refill_i64(Int64, Int64, Int64) -> Bool
+
+pub fn law_error_class_semilattice(Int32, Int32, Int32) -> Bool
+
+pub fn law_gcra_tat_monotone(Int64, Int64, Int64, Bool) -> Bool
+
+pub fn law_schedule_distributive(Int64, Int64, Int64) -> Bool
+
+pub fn law_window_bounds(Int32, Int32, Int32) -> Bool
 
 // Errors
 

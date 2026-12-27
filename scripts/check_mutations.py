@@ -34,19 +34,19 @@ MUTATIONS: list[tuple[str, str, str, str]] = [
         "either reading over capacity counts as full, instead of both",
     ),
     (
-        "limit.mbt",
+        "bucket.mbt",
         "    if tokens > self.burst {\n      tokens = self.burst\n    }",
         "    if tokens > self.burst + 1.0 {\n      tokens = self.burst\n    }",
         "a bucket banks a token over its burst",
     ),
     (
-        "limit.mbt",
+        "quota.mbt",
         "self.stamps.retain(stamp => stamp > cut)",
         "self.stamps.retain(stamp => stamp >= cut)",
         "a window keeps the event on its own boundary",
     ),
     (
-        "limit.mbt",
+        "quota.mbt",
         "None if self.align => now - (now % self.period + self.period) % self.period",
         "None if self.align => now",
         "an aligned period opens where the first event lands",
@@ -64,7 +64,7 @@ MUTATIONS: list[tuple[str, str, str, str]] = [
         "a deadline expires a nanosecond late",
     ),
     (
-        "adapt.mbt",
+        "vegas.mbt",
         "  } else if queued <= r.threshold * log {",
         "  } else if queued < r.threshold * log {",
         "vegas drops the case where the queue is exactly the threshold",
@@ -76,13 +76,13 @@ MUTATIONS: list[tuple[str, str, str, str]] = [
         "a reading starts at the bucket that is still filling",
     ),
     (
-        "limit.mbt",
+        "quota.mbt",
         "    Some(start) if now - start >= self.period => { start: None, used: 0, }",
         "    Some(start) if now - start > self.period => { start: None, used: 0, }",
         "a fixed period closes a nanosecond late",
     ),
     (
-        "adapt.mbt",
+        "probe.mbt",
         "      est * (1.0 - r.smoothing) + r.smoothing * next,\n    )",
         "      est * r.smoothing + (1.0 - r.smoothing) * next,\n    )",
         "the first gradient rule smooths the wrong way round",
@@ -118,13 +118,13 @@ MUTATIONS: list[tuple[str, str, str, str]] = [
         "ErrorClass::join takes the weaker class instead of the stronger",
     ),
     (
-        "schedule.mbt",
+        "driver.mbt",
         "delay: max_span(a.delay, b.delay),",
         "delay: min_span(a.delay, b.delay),",
         "Schedule intersection (&) takes the minimum delay instead of maximum",
     ),
     (
-        "schedule.mbt",
+        "driver.mbt",
         "{ cont: true, delay: min_span(a.delay, b.delay), output: a.output, }",
         "{ cont: true, delay: max_span(a.delay, b.delay), output: a.output, }",
         "Schedule union (|) takes the maximum delay instead of minimum",

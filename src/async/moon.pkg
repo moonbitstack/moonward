@@ -1,6 +1,7 @@
 import {
   "moonbitstack/moonward",
   "moonbitstack/moondate",
+  "moonbitstack/moonknob",
   "moonbitlang/async" @masync,
 }
 

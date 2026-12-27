@@ -123,3 +123,27 @@ test "schedule then, while_input, max_elapsed, jittered, map, and deadline" {
   assert_true(dr.next((), now=50_000_000L).cont)
   assert_false(dr.next((), now=100_000_000L).cont)
 }
+
+///|
+test "schedule fixed, fold, and modify_delay" {
+  let fx = Schedule::fixed(@moondate.Span::new(millis=100L)).start(now=0L)
+  assert_eq(fx.next((), now=30_000_000L).delay.nanos, 70_000_000L)
+  assert_eq(fx.next((), now=100_000_000L).delay.nanos, 100_000_000L)
+
+  let folded = Schedule::recurs(3).fold(0, fn(acc, n) { acc + n + 1 }).start()
+  assert_eq(folded.next(()).output, 1)
+  assert_eq(folded.next(()).output, 3)
+  assert_eq(folded.next(()).output, 6)
+
+  let mod_sched = Schedule::spaced(@moondate.Span::new(millis=10L))
+    .modify_delay(fn(cls : ErrorClass, d) {
+      if cls is Exceeded {
+        { nanos: d.nanos * 3L, }
+      } else {
+        d
+      }
+    })
+    .start()
+  assert_eq(mod_sched.next(Broken).delay.nanos, 10_000_000L)
+  assert_eq(mod_sched.next(Exceeded).delay.nanos, 30_000_000L)
+}

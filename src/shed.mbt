@@ -75,6 +75,74 @@ pub fn Shed::new(
 }
 
 ///|
+/// Resolve a base `Shed` policy against flat overrides using `@moonknob`.
+#callsite(autofill(loc))
+pub fn Shed::resolve(
+  base~ : Shed = shed,
+  size? : Int32,
+  window? : @moondate.Span,
+  cpu? : Int32,
+  latency? : @moondate.Span,
+  beta? : Double,
+  cool? : @moondate.Span,
+  floor? : Double,
+  wins~ : @moonknob.Wins = Extra,
+  clash~ : @moonknob.OnClash[Shed] = Ignore,
+  loc~ : SourceLoc,
+) -> Shed {
+  let names : Array[String] = []
+  let pick = fn(name : String, over : Bool) -> Bool {
+    if over {
+      names.push(name)
+      match wins {
+        Extra => true
+        Base => false
+      }
+    } else {
+      false
+    }
+  }
+  let next_size = match size {
+    Some(v) if pick("size", true) => v
+    _ => base.size
+  }
+  let next_window = match window {
+    Some(v) if pick("window", true) => v
+    _ => base.window
+  }
+  let next_cpu = match cpu {
+    Some(v) if pick("cpu", true) => v
+    _ => base.cpu
+  }
+  let next_latency = match latency {
+    Some(v) if pick("latency", true) => v
+    _ => base.latency
+  }
+  let next_beta = match beta {
+    Some(v) if pick("beta", true) => v
+    _ => base.beta
+  }
+  let next_cool = match cool {
+    Some(v) if pick("cool", true) => v
+    _ => base.cool
+  }
+  let next_floor = match floor {
+    Some(v) if pick("floor", true) => v
+    _ => base.floor
+  }
+  let merged : Shed = {
+    size: next_size,
+    window: next_window,
+    cpu: next_cpu,
+    latency: next_latency,
+    beta: next_beta,
+    cool: next_cool,
+    floor: next_floor,
+  }
+  clash.settle(base, merged, names, "Shed::resolve: base and arguments", loc~)
+}
+
+///|
 /// Load shedding that refuses work only when the server is both hot and full.
 ///
 /// Hot means the CPU is at or over the threshold, or was within the cooling time
@@ -91,6 +159,7 @@ pub struct Shedder {
   shed : Shed
   passes : Window[Total]
   latencies : Window[Total]
+  codel : Codel?
   mut flying : Int64
   mut average : Double
   mut hot : Int64?
@@ -103,15 +172,35 @@ pub struct Shedder {
 /// # Parameters
 /// - `shed` : the policy; the [`shed`](#shed) preset by default
 /// - `now` : the clock reading both windows open at, `0L` by default
-pub fn Shedder::new(shed~ : Shed = shed, now~ : Int64 = 0L) -> Shedder {
+/// - `codel` : optional CoDel early-drop controller for standing queue delay
+pub fn Shedder::new(
+  shed~ : Shed = shed,
+  now~ : Int64 = 0L,
+  codel? : Codel,
+) -> Shedder {
   {
     shed,
     passes: Window::new(size=shed.size, window=shed.window, now~),
     latencies: Window::new(size=shed.size, window=shed.window, now~),
+    codel,
     flying: 0L,
     average: 0.0,
     hot: None,
     dropped: false,
+  }
+}
+
+///|
+/// Check whether the optional CoDel controller wants to early-drop a request
+/// that waited `sojourn` in queue before arriving at `now`.
+pub fn Shedder::should_drop_sojourn(
+  self : Shedder,
+  sojourn : @moondate.Span,
+  now : Int64,
+) -> Bool {
+  match self.codel {
+    Some(c) => c.should_drop(sojourn, now)
+    None => false
   }
 }
 

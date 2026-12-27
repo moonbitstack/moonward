@@ -14,6 +14,28 @@ test "Sre::resolve and Backoff::resolve honor @moonknob precedence" {
   assert_eq(b1.factor, 1.5)
   let b2 = @moonward.Backoff::resolve(config=b1, attempts=9, wins=Base)
   assert_eq(b2.attempts, 5)
+
+  let sh = @moonward.Shed::resolve(cpu=850, floor=0.2)
+  assert_eq(sh.cpu, 850)
+  assert_eq(sh.floor, 0.2)
+  let sh2 = @moonward.Shed::resolve(base=sh, cpu=700, wins=Base)
+  assert_eq(sh2.cpu, 850)
+
+  let ai = @moonward.Aimd::resolve(min=10, max=300)
+  assert_eq(ai.min, 10)
+  assert_eq(ai.max, 300)
+
+  let vg = @moonward.Vegas::resolve(alpha=4, beta=8)
+  assert_eq(vg.alpha, 4)
+  assert_eq(vg.beta, 8)
+
+  let gr = @moonward.Gradient::resolve(queue=6, window=400)
+  assert_eq(gr.queue, 6)
+  assert_eq(gr.window, 400)
+
+  let mr = @moonward.MinRtt::resolve(probe=500, tolerance=1.8)
+  assert_eq(mr.probe, 500)
+  assert_eq(mr.tolerance, 1.8)
 }
 
 ///|

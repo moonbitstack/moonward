@@ -97,6 +97,22 @@ pub impl Permit for Gate with fn release(self, _now) {
 pub extend Gate with Permit::{acquire, release}
 
 ///|
+/// One GCRA cell; `release` steps `TAT` back by one emission interval (floored
+/// at `now`).
+pub impl Permit for Gcra with fn acquire(self, now) {
+  self.take(now)
+}
+
+///|
+pub impl Permit for Gcra with fn release(self, now) {
+  let prev = self.tat - self.emission
+  self.tat = if prev < now { now } else { prev }
+}
+
+///|
+pub extend Gcra with Permit::{acquire, release}
+
+///|
 /// Several limiters a call has to get past, in order: a per-second rate and a daily
 /// quota, a quota and a concurrency gate. Any refusal refuses the call, and the
 /// permits already taken from the limiters before it are given back, so a call

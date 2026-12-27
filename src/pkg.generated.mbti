@@ -13,6 +13,8 @@ pub let aimd : Aimd
 
 pub let backoff : Backoff
 
+pub let codel : CodelConfig
+
 pub let gradient : Gradient
 
 pub let min_rtt : MinRtt
@@ -22,6 +24,8 @@ pub let partitions : Int32
 pub let shed : Shed
 
 pub let sre : Sre
+
+pub let state_breaker : StateBreakerConfig
 
 pub let vegas : Vegas
 
@@ -45,6 +49,8 @@ pub(all) struct Aimd {
 pub fn Aimd::equal(Self, Self) -> Bool
 pub fn Aimd::new(initial? : Int32, min? : Int32, max? : Int32, backoff? : Double, timeout? : @moondate.Span) -> Self
 pub fn Aimd::not_equal(Self, Self) -> Bool
+#callsite(autofill(loc))
+pub fn Aimd::resolve(base? : Self, initial? : Int32, min? : Int32, max? : Int32, backoff? : Double, timeout? : @moondate.Span, wins? : @moonknob.Wins, clash? : @moonknob.OnClash[Self], loc~ : SourceLoc) -> Self
 pub fn Aimd::to_repr(Self) -> @debug.Repr
 
 #derive(Eq, @debug.Debug)
@@ -82,6 +88,19 @@ pub fn[T] Breaker::call_classified(Self, () -> Int64, Double, () -> T raise, (Er
 pub fn Breaker::new(sre? : Sre, now? : Int64) -> Self
 pub fn Breaker::ratio(Self, Int64) -> Double
 
+#derive(Eq, @debug.Debug)
+pub(all) enum BreakerState {
+  Closed
+  Open
+  HalfOpen
+}
+pub fn BreakerState::equal(Self, Self) -> Bool
+pub fn BreakerState::not_equal(Self, Self) -> Bool
+pub fn BreakerState::output(Self, &Logger) -> Unit
+pub fn BreakerState::to_repr(Self) -> @debug.Repr
+pub fn BreakerState::to_string(Self) -> String
+pub impl Show for BreakerState
+
 pub struct Bucket {
   rate : Double
   burst : Double
@@ -92,6 +111,7 @@ pub fn Bucket::new(Double, burst? : Double, now? : Int64) -> Self
 pub fn Bucket::next(Self, Int64, n? : Double) -> @moondate.Span
 pub fn Bucket::opening(Self, Int64) -> Tokens
 pub fn Bucket::release(Self, Int64) -> Unit
+pub fn Bucket::snapshot(Self, Int64) -> QuotaSnapshot
 pub fn Bucket::step(Self, Tokens, Int64, n? : Double) -> Grant
 pub fn Bucket::take(Self, Int64, n? : Double) -> Bool
 pub fn Bucket::tokens(Self, Int64) -> Double
@@ -104,6 +124,29 @@ pub fn Chained::acquire(Self, Int64) -> Bool
 pub fn Chained::new(Array[&Permit]) -> Self
 pub fn Chained::release(Self, Int64) -> Unit
 pub impl Permit for Chained
+
+pub struct Codel {
+  config : CodelConfig
+  mut dropping : Bool
+  mut first_above_at : Int64?
+  mut drop_next : Int64
+  mut count : Int32
+  mut last_count : Int32
+}
+pub fn Codel::is_dropping(Self) -> Bool
+pub fn Codel::new(config? : CodelConfig) -> Self
+pub fn Codel::should_drop(Self, @moondate.Span, Int64) -> Bool
+
+#derive(Eq, @debug.Debug)
+pub(all) struct CodelConfig {
+  target : @moondate.Span
+  interval : @moondate.Span
+}
+pub fn CodelConfig::equal(Self, Self) -> Bool
+pub fn CodelConfig::not_equal(Self, Self) -> Bool
+#callsite(autofill(loc))
+pub fn CodelConfig::resolve(base? : Self, target? : @moondate.Span, interval? : @moondate.Span, wins? : @moonknob.Wins, clash? : @moonknob.OnClash[Self], loc~ : SourceLoc) -> Self
+pub fn CodelConfig::to_repr(Self) -> @debug.Repr
 
 #derive(Eq, @debug.Debug)
 pub(all) struct Counted {
@@ -157,6 +200,35 @@ pub fn Gate::new(Int32) -> Self
 pub fn Gate::release(Self, Int64) -> Unit
 pub impl Permit for Gate
 
+pub struct Gcra {
+  emission : Int64
+  burst : Int32
+  delay_variation : Int64
+  mut tat : Int64
+}
+pub fn Gcra::acquire(Self, Int64) -> Bool
+pub fn Gcra::new(@moondate.Span, burst? : Int32, now? : Int64) -> Self
+pub fn Gcra::next(Self, Int64, cost? : Int32) -> @moondate.Span
+pub fn Gcra::per_second(Int32, burst? : Int32, now? : Int64) -> Self
+pub fn Gcra::release(Self, Int64) -> Unit
+pub fn Gcra::snapshot(Self, Int64) -> QuotaSnapshot
+pub fn Gcra::step(Self, Int64, Int64, cost? : Int32) -> GcraGrant
+pub fn Gcra::take(Self, Int64, cost? : Int32) -> Bool
+pub fn Gcra::tat(Self) -> Int64
+pub impl Permit for Gcra
+
+#derive(Eq, @debug.Debug)
+pub(all) struct GcraGrant {
+  granted : Bool
+  tat : Int64
+  retry_after : @moondate.Span
+  reset_after : @moondate.Span
+  remaining : Int32
+}
+pub fn GcraGrant::equal(Self, Self) -> Bool
+pub fn GcraGrant::not_equal(Self, Self) -> Bool
+pub fn GcraGrant::to_repr(Self) -> @debug.Repr
+
 #derive(Eq, @debug.Debug)
 pub(all) struct Gradient {
   initial : Int32
@@ -170,6 +242,8 @@ pub(all) struct Gradient {
 pub fn Gradient::equal(Self, Self) -> Bool
 pub fn Gradient::new(initial? : Int32, min? : Int32, max? : Int32, smoothing? : Double, queue? : Int32, window? : Int32, tolerance? : Double) -> Self
 pub fn Gradient::not_equal(Self, Self) -> Bool
+#callsite(autofill(loc))
+pub fn Gradient::resolve(base? : Self, initial? : Int32, min? : Int32, max? : Int32, smoothing? : Double, queue? : Int32, window? : Int32, tolerance? : Double, wins? : @moonknob.Wins, clash? : @moonknob.OnClash[Self], loc~ : SourceLoc) -> Self
 pub fn Gradient::to_repr(Self) -> @debug.Repr
 
 #derive(Eq, @debug.Debug)
@@ -227,6 +301,8 @@ pub(all) struct MinRtt {
 pub fn MinRtt::equal(Self, Self) -> Bool
 pub fn MinRtt::new(initial? : Int32, min? : Int32, max? : Int32, smoothing? : Double, queue? : Queue, tolerance? : Double, probe? : Int32, backoff? : Double) -> Self
 pub fn MinRtt::not_equal(Self, Self) -> Bool
+#callsite(autofill(loc))
+pub fn MinRtt::resolve(base? : Self, initial? : Int32, min? : Int32, max? : Int32, smoothing? : Double, queue? : Queue, tolerance? : Double, probe? : Int32, backoff? : Double, wins? : @moonknob.Wins, clash? : @moonknob.OnClash[Self], loc~ : SourceLoc) -> Self
 pub fn MinRtt::to_repr(Self) -> @debug.Repr
 
 #derive(Eq, @debug.Debug)
@@ -262,6 +338,7 @@ pub fn Period::new(Int32, @moondate.Span, align? : Bool) -> Self
 pub fn Period::next(Self, Int64) -> @moondate.Span
 pub fn Period::opening(Self) -> Usage
 pub fn Period::release(Self, Int64) -> Unit
+pub fn Period::snapshot(Self, Int64) -> QuotaSnapshot
 pub fn Period::step(Self, Usage, Int64) -> Counted
 pub fn Period::take(Self, Int64) -> Quota
 pub impl Permit for Period
@@ -292,6 +369,17 @@ pub fn Quota::not_equal(Self, Self) -> Bool
 pub fn Quota::to_repr(Self) -> @debug.Repr
 
 #derive(Eq, @debug.Debug)
+pub(all) struct QuotaSnapshot {
+  limit : Int32
+  remaining : Int32
+  reset_after : @moondate.Span
+  retry_after : @moondate.Span
+}
+pub fn QuotaSnapshot::equal(Self, Self) -> Bool
+pub fn QuotaSnapshot::not_equal(Self, Self) -> Bool
+pub fn QuotaSnapshot::to_repr(Self) -> @debug.Repr
+
+#derive(Eq, @debug.Debug)
 pub(all) enum Rule {
   Fixed(Int32)
   Aimd(Aimd)
@@ -317,10 +405,13 @@ type Schedule[In, Out]
 pub fn[In, Out] Schedule::delays(Self[In, Out], ArrayView[In], randoms? : ArrayView[Double], step_ns? : Int64) -> Array[@moondate.Span]
 pub fn[In] Schedule::exponential(@moondate.Span, factor? : Double, cap? : @moondate.Span) -> Self[In, @moondate.Span]
 pub fn[In] Schedule::fibonacci(@moondate.Span, cap? : @moondate.Span) -> Self[In, @moondate.Span]
+pub fn[In] Schedule::fixed(@moondate.Span) -> Self[In, Int32]
+pub fn[In, Out, Acc] Schedule::fold(Self[In, Out], Acc, (Acc, Out) -> Acc) -> Self[In, Acc]
 pub fn[In] Schedule::forever() -> Self[In, Int32]
 pub fn[In, Out] Schedule::jittered(Self[In, Out], Jitter) -> Self[In, Out]
 pub fn[In, A, B] Schedule::map(Self[In, A], (A) -> B) -> Self[In, B]
 pub fn[In, Out] Schedule::max_elapsed(Self[In, Out], @moondate.Span) -> Self[In, Out]
+pub fn[In, Out] Schedule::modify_delay(Self[In, Out], (In, @moondate.Span) -> @moondate.Span) -> Self[In, Out]
 pub fn[In] Schedule::once() -> Self[In, Unit]
 pub fn[In] Schedule::recurs(Int32) -> Self[In, Int32]
 pub fn[In] Schedule::spaced(@moondate.Span) -> Self[In, Int32]
@@ -356,12 +447,15 @@ pub(all) struct Shed {
 pub fn Shed::equal(Self, Self) -> Bool
 pub fn Shed::new(size? : Int32, window? : @moondate.Span, cpu? : Int32, latency? : @moondate.Span, beta? : Double, cool? : @moondate.Span, floor? : Double) -> Self
 pub fn Shed::not_equal(Self, Self) -> Bool
+#callsite(autofill(loc))
+pub fn Shed::resolve(base? : Self, size? : Int32, window? : @moondate.Span, cpu? : Int32, latency? : @moondate.Span, beta? : Double, cool? : @moondate.Span, floor? : Double, wins? : @moonknob.Wins, clash? : @moonknob.OnClash[Self], loc~ : SourceLoc) -> Self
 pub fn Shed::to_repr(Self) -> @debug.Repr
 
 pub struct Shedder {
   shed : Shed
   passes : Window[Total]
   latencies : Window[Total]
+  codel : Codel?
   mut flying : Int64
   mut average : Double
   mut hot : Int64?
@@ -369,7 +463,8 @@ pub struct Shedder {
 }
 pub fn Shedder::allow(Self, Int64, Int32) -> Ticket?
 pub fn Shedder::flying(Self) -> Int64
-pub fn Shedder::new(shed? : Shed, now? : Int64) -> Self
+pub fn Shedder::new(shed? : Shed, now? : Int64, codel? : Codel) -> Self
+pub fn Shedder::should_drop_sojourn(Self, @moondate.Span, Int64) -> Bool
 
 pub struct Sliding {
   quota : Int32
@@ -381,6 +476,7 @@ pub fn Sliding::left(Self, Int64) -> Int32
 pub fn Sliding::new(Int32, @moondate.Span) -> Self
 pub fn Sliding::next(Self, Int64) -> @moondate.Span
 pub fn Sliding::release(Self, Int64) -> Unit
+pub fn Sliding::snapshot(Self, Int64) -> QuotaSnapshot
 pub fn Sliding::take(Self, Int64) -> Bool
 pub impl Permit for Sliding
 
@@ -399,6 +495,39 @@ pub fn Sre::not_equal(Self, Self) -> Bool
 #callsite(autofill(loc))
 pub fn Sre::resolve(base? : Self, k? : Double, floor? : Double, protection? : Double, probe? : @moondate.Span, size? : Int32, window? : @moondate.Span, wins? : @moonknob.Wins, clash? : @moonknob.OnClash[Self], loc~ : SourceLoc) -> Self
 pub fn Sre::to_repr(Self) -> @debug.Repr
+
+pub struct StateBreaker {
+  config : StateBreakerConfig
+  on_transition : ((BreakerState, BreakerState) -> Unit)?
+  mut state : BreakerState
+  mut opened_at : Int64
+  mut half_open_issued : Int32
+  mut half_open_passed : Int32
+  records : Array[(Int64, Bool, Bool)]
+}
+pub fn StateBreaker::allow(Self, Int64) -> Bool
+pub fn StateBreaker::new(config? : StateBreakerConfig, on_transition? : (BreakerState, BreakerState) -> Unit) -> Self
+pub fn StateBreaker::record(Self, Int64, @moondate.Span, Bool) -> Unit
+pub fn StateBreaker::record_class(Self, Int64, @moondate.Span, ErrorClass) -> Unit
+pub fn StateBreaker::state(Self, Int64) -> BreakerState
+
+#derive(Eq, @debug.Debug)
+pub(all) struct StateBreakerConfig {
+  failure_rate : Double
+  slow_call_rate : Double
+  slow_call_duration : @moondate.Span
+  min_calls : Int32
+  window_size : Int32
+  window_span : @moondate.Span
+  use_time_window : Bool
+  open_wait : @moondate.Span
+  half_open_permits : Int32
+}
+pub fn StateBreakerConfig::equal(Self, Self) -> Bool
+pub fn StateBreakerConfig::not_equal(Self, Self) -> Bool
+#callsite(autofill(loc))
+pub fn StateBreakerConfig::resolve(base? : Self, failure_rate? : Double, slow_call_rate? : Double, slow_call_duration? : @moondate.Span, min_calls? : Int32, window_size? : Int32, window_span? : @moondate.Span, use_time_window? : Bool, open_wait? : @moondate.Span, half_open_permits? : Int32, wins? : @moonknob.Wins, clash? : @moonknob.OnClash[Self], loc~ : SourceLoc) -> Self
+pub fn StateBreakerConfig::to_repr(Self) -> @debug.Repr
 
 #derive(Default, Eq, @debug.Debug)
 pub struct Tally {
@@ -463,6 +592,8 @@ pub(all) struct Vegas {
 pub fn Vegas::equal(Self, Self) -> Bool
 pub fn Vegas::new(initial? : Int32, max? : Int32, smoothing? : Double, alpha? : Int32, beta? : Int32, threshold? : Int32, step? : Int32, probe? : Int32) -> Self
 pub fn Vegas::not_equal(Self, Self) -> Bool
+#callsite(autofill(loc))
+pub fn Vegas::resolve(base? : Self, initial? : Int32, max? : Int32, smoothing? : Double, alpha? : Int32, beta? : Int32, threshold? : Int32, step? : Int32, probe? : Int32, wins? : @moonknob.Wins, clash? : @moonknob.OnClash[Self], loc~ : SourceLoc) -> Self
 pub fn Vegas::to_repr(Self) -> @debug.Repr
 
 pub struct Window[B] {

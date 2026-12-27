@@ -36,7 +36,7 @@
     <a class="rail__git" href="https://github.com/moonbitstack/moonward" aria-label="Repository on GitHub">
       <svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82a7.4 7.4 0 0 1 2-.27c.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A7.995 7.995 0 0 0 16 8c0-4.42-3.58-8-8-8Z"/></svg>
     </a>
-    <span class="rail__ver">v0.4.1</span>
+    <span class="rail__ver">v0.5.0</span>
   </div>
 </nav>
 
@@ -68,7 +68,7 @@
 <li><a href="#g05"><i>05</i>Retry</a><ul class="idx__types"><li><a href="#Backoff">Backoff</a></li><li><a href="#Jitter">Jitter</a></li></ul></li>
 <li><a href="#g06"><i>06</i>Time</a><ul class="idx__types"><li><a href="#Deadline">Deadline</a></li></ul></li>
 <li><a href="#g07"><i>07</i>Windows</a><ul class="idx__types"><li><a href="#Window">Window</a></li><li><a href="#Outcome">Outcome</a></li><li><a href="#Tally">Tally</a></li><li><a href="#Total">Total</a></li></ul></li>
-<li><a href="#gvalues"><i>08</i>Presets</a><ul class="idx__types"><li><a href="#aimd">aimd</a></li><li><a href="#backoff">backoff</a></li><li><a href="#gradient">gradient</a></li><li><a href="#min_rtt">min_rtt</a></li><li><a href="#partitions">partitions</a></li><li><a href="#shed">shed</a></li><li><a href="#sre">sre</a></li><li><a href="#vegas">vegas</a></li></ul></li>
+<li><a href="#gvalues"><i>08</i>Presets</a><ul class="idx__types"><li><a href="#aimd">aimd</a></li><li><a href="#backoff">backoff</a></li><li><a href="#codel">codel</a></li><li><a href="#gradient">gradient</a></li><li><a href="#min_rtt">min_rtt</a></li><li><a href="#partitions">partitions</a></li><li><a href="#shed">shed</a></li><li><a href="#sre">sre</a></li><li><a href="#state_breaker">state_breaker</a></li><li><a href="#vegas">vegas</a></li></ul></li>
       </ul>
     </div>
   </aside>
@@ -190,6 +190,12 @@ drop ×= (size - working) / size</pre>
   <div class="fn__doc"><p>A policy by name, every knob with the preset's value.</p></div>
   <table class="params"><thead><tr><th>parameter</th><th>type</th><th>default</th><th>what it is</th></tr></thead><tbody><tr><td class="pname"><code>size</code><i class="lab">~</i></td><td class="ptype"><code>Int32</code></td><td class="pdef"><code class="dflt">shed.size</code></td><td class="pdoc">buckets in the window, <code>50</code> in the preset</td></tr><tr><td class="pname"><code>window</code><i class="lab">~</i></td><td class="ptype"><code>@moondate.Span</code></td><td class="pdef"><code class="dflt">shed.window</code></td><td class="pdoc">how far back that window reaches, <code>5 s</code> in the preset</td></tr><tr><td class="pname"><code>cpu</code><i class="lab">~</i></td><td class="ptype"><code>Int32</code></td><td class="pdef"><code class="dflt">shed.cpu</code></td><td class="pdoc">CPU use in thousandths at or above which the server counts as hot, <code>900</code> in the preset</td></tr><tr><td class="pname"><code>latency</code><i class="lab">~</i></td><td class="ptype"><code>@moondate.Span</code></td><td class="pdef"><code class="dflt">shed.latency</code></td><td class="pdoc">response time assumed while the window has none, <code>1 s</code> in the preset</td></tr><tr><td class="pname"><code>beta</code><i class="lab">~</i></td><td class="ptype"><code>Double</code></td><td class="pdef"><code class="dflt">shed.beta</code></td><td class="pdoc">weight of the old value in the moving average of calls in flight, <code>0.9</code> in the preset</td></tr><tr><td class="pname"><code>cool</code><i class="lab">~</i></td><td class="ptype"><code>@moondate.Span</code></td><td class="pdef"><code class="dflt">shed.cool</code></td><td class="pdoc">how long the server stays hot after the CPU falls back, <code>1 s</code> in the preset</td></tr><tr><td class="pname"><code>floor</code><i class="lab">~</i></td><td class="ptype"><code>Double</code></td><td class="pdef"><code class="dflt">shed.floor</code></td><td class="pdoc">the least share of capacity admitted however high the CPU is, <code>0.1</code> in the preset</td></tr></tbody></table>
 </article>
+
+<article class="fn" id="Shed-resolve" data-name="shed::resolve">
+  <div class="fn__sig"><code><span class="kw">pub</span> <span class="kw">fn</span> <span class="ty">Shed</span>::resolve(base~ : <span class="ty">Shed</span> = shed,&#8203; size? : <span class="ty">Int32</span>,&#8203; window? : <span class="ty">@moondate.<span class="ty">Span</span></span>,&#8203; cpu? : <span class="ty">Int32</span>,&#8203; latency? : <span class="ty">@moondate.<span class="ty">Span</span></span>,&#8203; beta? : <span class="ty">Double</span>,&#8203; cool? : <span class="ty">@moondate.<span class="ty">Span</span></span>,&#8203; floor? : <span class="ty">Double</span>,&#8203; wins~ : <span class="ty">@moonknob.<span class="ty">Wins</span></span> = <span class="ty">Extra</span>,&#8203; clash~ : <span class="ty">@moonknob.<span class="ty">OnClash</span></span>[<span class="ty">Shed</span>] = <span class="ty">Ignore</span>,&#8203; loc~ : <span class="ty">SourceLoc</span>) -&gt; <span class="ty">Shed</span></code></div>
+  <div class="fn__doc"><p>Resolve a base <code>Shed</code> policy against flat overrides using <code>@moonknob</code>.</p></div>
+  <table class="params"><thead><tr><th>parameter</th><th>type</th><th>default</th><th>what it is</th></tr></thead><tbody><tr><td class="pname"><code>base</code><i class="lab">~</i></td><td class="ptype"><code>Shed</code></td><td class="pdef"><code class="dflt">shed</code></td><td class="pdoc"></td></tr><tr><td class="pname"><code>size?</code></td><td class="ptype"><code>Int32</code></td><td class="pdef">—</td><td class="pdoc"></td></tr><tr><td class="pname"><code>window?</code></td><td class="ptype"><code>@moondate.Span</code></td><td class="pdef">—</td><td class="pdoc"></td></tr><tr><td class="pname"><code>cpu?</code></td><td class="ptype"><code>Int32</code></td><td class="pdef">—</td><td class="pdoc"></td></tr><tr><td class="pname"><code>latency?</code></td><td class="ptype"><code>@moondate.Span</code></td><td class="pdef">—</td><td class="pdoc"></td></tr><tr><td class="pname"><code>beta?</code></td><td class="ptype"><code>Double</code></td><td class="pdef">—</td><td class="pdoc"></td></tr><tr><td class="pname"><code>cool?</code></td><td class="ptype"><code>@moondate.Span</code></td><td class="pdef">—</td><td class="pdoc"></td></tr><tr><td class="pname"><code>floor?</code></td><td class="ptype"><code>Double</code></td><td class="pdef">—</td><td class="pdoc"></td></tr><tr><td class="pname"><code>wins</code><i class="lab">~</i></td><td class="ptype"><code>@moonknob.Wins</code></td><td class="pdef"><code class="dflt">Extra</code></td><td class="pdoc"></td></tr><tr><td class="pname"><code>clash</code><i class="lab">~</i></td><td class="ptype"><code>@moonknob.OnClash[Shed]</code></td><td class="pdef"><code class="dflt">Ignore</code></td><td class="pdoc"></td></tr><tr><td class="pname"><code>loc</code><i class="lab">~</i></td><td class="ptype"><code>SourceLoc</code></td><td class="pdef">—</td><td class="pdoc"></td></tr></tbody></table>
+</article>
 </div>
 </article>
 <article class="api" id="Shedder" data-name="shedder">
@@ -218,9 +224,15 @@ drop ×= (size - working) / size</pre>
 </article>
 
 <article class="fn" id="Shedder-new" data-name="shedder::new">
-  <div class="fn__sig"><code><span class="kw">pub</span> <span class="kw">fn</span> <span class="ty">Shedder</span>::new(shed~ : <span class="ty">Shed</span> = shed,&#8203; now~ : <span class="ty">Int64</span> = 0L) -&gt; <span class="ty">Shedder</span></code></div>
+  <div class="fn__sig"><code><span class="kw">pub</span> <span class="kw">fn</span> <span class="ty">Shedder</span>::new(shed~ : <span class="ty">Shed</span> = shed,&#8203; now~ : <span class="ty">Int64</span> = 0L,&#8203; codel? : <span class="ty">Codel</span>) -&gt; <span class="ty">Shedder</span></code></div>
   <div class="fn__doc"><p>A shedder with empty windows opening at <code>now</code>.</p></div>
-  <table class="params"><thead><tr><th>parameter</th><th>type</th><th>default</th><th>what it is</th></tr></thead><tbody><tr><td class="pname"><code>shed</code><i class="lab">~</i></td><td class="ptype"><code>Shed</code></td><td class="pdef"><code class="dflt">shed</code></td><td class="pdoc">the policy; the <a class="ref" href="#shed"><code>shed</code></a>(#shed) preset by default</td></tr><tr><td class="pname"><code>now</code><i class="lab">~</i></td><td class="ptype"><code>Int64</code></td><td class="pdef"><code class="dflt">0L</code></td><td class="pdoc">the clock reading both windows open at, <code>0L</code> by default</td></tr></tbody></table>
+  <table class="params"><thead><tr><th>parameter</th><th>type</th><th>default</th><th>what it is</th></tr></thead><tbody><tr><td class="pname"><code>shed</code><i class="lab">~</i></td><td class="ptype"><code>Shed</code></td><td class="pdef"><code class="dflt">shed</code></td><td class="pdoc">the policy; the <a class="ref" href="#shed"><code>shed</code></a>(#shed) preset by default</td></tr><tr><td class="pname"><code>now</code><i class="lab">~</i></td><td class="ptype"><code>Int64</code></td><td class="pdef"><code class="dflt">0L</code></td><td class="pdoc">the clock reading both windows open at, <code>0L</code> by default</td></tr><tr><td class="pname"><code>codel?</code></td><td class="ptype"><code>Codel</code></td><td class="pdef">—</td><td class="pdoc"></td></tr><tr><td class="pname"><code>codel</code></td><td class="ptype">—</td><td class="pdef">—</td><td class="pdoc">optional CoDel early-drop controller for standing queue delay</td></tr></tbody></table>
+</article>
+
+<article class="fn" id="Shedder-should_drop_sojourn" data-name="shedder::should_drop_sojourn">
+  <div class="fn__sig"><code><span class="kw">pub</span> <span class="kw">fn</span> <span class="ty">Shedder</span>::should_drop_sojourn(self : <span class="ty">Shedder</span>,&#8203; sojourn : <span class="ty">@moondate.<span class="ty">Span</span></span>,&#8203; now : <span class="ty">Int64</span>) -&gt; <span class="ty">Bool</span></code></div>
+  <div class="fn__doc"><p>Check whether the optional CoDel controller wants to early-drop a request that waited <code>sojourn</code> in queue before arriving at <code>now</code>.</p></div>
+  <table class="params"><thead><tr><th>parameter</th><th>type</th><th>default</th><th>what it is</th></tr></thead><tbody><tr><td class="pname"><code>sojourn</code></td><td class="ptype"><code>@moondate.Span</code></td><td class="pdef">—</td><td class="pdoc"></td></tr><tr><td class="pname"><code>now</code></td><td class="ptype"><code>Int64</code></td><td class="pdef">—</td><td class="pdoc"></td></tr></tbody></table>
 </article>
 </div>
 </article>
@@ -294,10 +306,16 @@ drop ×= (size - working) / size</pre>
   <table class="params"><thead><tr><th>parameter</th><th>type</th><th>default</th><th>what it is</th></tr></thead><tbody><tr><td class="pname"><code>…</code></td><td class="ptype"><code></code></td><td class="pdef">—</td><td class="pdoc"></td></tr></tbody></table>
 </article>
 
+<article class="fn" id="Bucket-snapshot" data-name="bucket::snapshot">
+  <div class="fn__sig"><code><span class="kw">pub</span> <span class="kw">fn</span> <span class="ty">Bucket</span>::snapshot(self : <span class="ty">Bucket</span>,&#8203; now : <span class="ty">Int64</span>) -&gt; <span class="ty">QuotaSnapshot</span></code></div>
+  <div class="fn__doc"><p>Return an IETF <code>RateLimit</code>-aligned snapshot of the bucket at <code>now</code>.</p></div>
+  <table class="params"><thead><tr><th>parameter</th><th>type</th><th>default</th><th>what it is</th></tr></thead><tbody><tr><td class="pname"><code>now</code></td><td class="ptype"><code>Int64</code></td><td class="pdef">—</td><td class="pdoc"></td></tr></tbody></table>
+</article>
+
 <article class="fn" id="Bucket-step" data-name="bucket::step">
   <div class="fn__sig"><code><span class="kw">pub</span> <span class="kw">fn</span> <span class="ty">Bucket</span>::step(self : <span class="ty">Bucket</span>,&#8203; state : <span class="ty">Tokens</span>,&#8203; now : <span class="ty">Int64</span>,&#8203; n~ : <span class="ty">Double</span> = <span class="nu">1.0</span>) -&gt; <span class="ty">Grant</span></code></div>
   <div class="fn__doc"><p>Answer one call against <code>state</code> at <code>now</code>, leaving the bucket untouched.</p>
-<p>This is the whole of the arithmetic, and the seam for a bucket shared by several processes: read the state out of the store — <a class="ref" href="#Bucket::opening"><code>Bucket::opening</code></a> when the key is missing — ask here, and write <code>grant.state</code> back only if the stored value has not changed in between; on a clash, read again and ask again. The compare-and-set is what stops two writers from spending the same token, since an answer is only true of the state it was computed from. Token counts are fractional, so a store that rounds them to an integer loses the point of the bucket.</p></div>
+<p>This is the whole of the arithmetic, and the seam for a bucket shared by several processes: read the state out of the store — <a class="ref" href="#Bucket::opening"><code>Bucket::opening</code></a> when the key is missing — ask here, and write <code>grant.state</code> back only if the stored value has not changed in between; on a clash, read again and ask again.</p></div>
   <table class="params"><thead><tr><th>parameter</th><th>type</th><th>default</th><th>what it is</th></tr></thead><tbody><tr><td class="pname"><code>state</code></td><td class="ptype"><code>Tokens</code></td><td class="pdef">—</td><td class="pdoc">the bucket's state as the store has it</td></tr><tr><td class="pname"><code>now</code></td><td class="ptype"><code>Int64</code></td><td class="pdef">—</td><td class="pdoc">the caller's clock reading, in nanoseconds</td></tr><tr><td class="pname"><code>n</code><i class="lab">~</i></td><td class="ptype"><code>Double</code></td><td class="pdef"><code class="dflt">1.0</code></td><td class="pdoc">how many tokens the call costs, one by default; a negative cost is taken as zero</td></tr></tbody></table>
 </article>
 
@@ -340,7 +358,6 @@ drop ×= (size - working) / size</pre>
   
 </header>
 <div class="api__doc"><p>A sliding window counter: at most <code>quota</code> events in any <code>window</code> long stretch.</p>
-<p>Where a bucket smooths, a window counts. A quota of "a thousand a day" is a window, not a rate, and answering it with a bucket would let a client spend the whole day's allowance in the first minute.</p>
 <p>The stamps of the events in the window are kept, so the count is exact rather than the approximation a two-bucket scheme gives.</p></div>
 <p class="api__note">Held by the caller. Its fields are private; the methods below are the way in.</p>
 <div class="fns">
@@ -375,6 +392,12 @@ drop ×= (size - working) / size</pre>
   <table class="params"><thead><tr><th>parameter</th><th>type</th><th>default</th><th>what it is</th></tr></thead><tbody><tr><td class="pname"><code>…</code></td><td class="ptype"><code></code></td><td class="pdef">—</td><td class="pdoc"></td></tr></tbody></table>
 </article>
 
+<article class="fn" id="Sliding-snapshot" data-name="sliding::snapshot">
+  <div class="fn__sig"><code><span class="kw">pub</span> <span class="kw">fn</span> <span class="ty">Sliding</span>::snapshot(self : <span class="ty">Sliding</span>,&#8203; now : <span class="ty">Int64</span>) -&gt; <span class="ty">QuotaSnapshot</span></code></div>
+  <div class="fn__doc"><p>Return an IETF <code>RateLimit</code>-aligned snapshot of the sliding window at <code>now</code>.</p></div>
+  <table class="params"><thead><tr><th>parameter</th><th>type</th><th>default</th><th>what it is</th></tr></thead><tbody><tr><td class="pname"><code>now</code></td><td class="ptype"><code>Int64</code></td><td class="pdef">—</td><td class="pdoc"></td></tr></tbody></table>
+</article>
+
 <article class="fn" id="Sliding-take" data-name="sliding::take">
   <div class="fn__sig"><code><span class="kw">pub</span> <span class="kw">fn</span> <span class="ty">Sliding</span>::take(self : <span class="ty">Sliding</span>,&#8203; now : <span class="ty">Int64</span>) -&gt; <span class="ty">Bool</span></code></div>
   <div class="fn__doc"><p>Whether an event is within the quota now, counting it if it is.</p></div>
@@ -388,10 +411,7 @@ drop ×= (size - working) / size</pre>
   <span class="chip chip--kind">struct</span>
   
 </header>
-<div class="api__doc"><p>A fixed window counter: at most <code>quota</code> events per <code>period</code>, the count starting again when a period ends.</p>
-<p>Cheaper than <a class="ref" href="#Sliding"><code>Sliding</code></a>, which keeps every stamp, and coarser: a client can spend one quota at the end of a period and another at the start of the next, so forty events can pass in a second that allows twenty. That is the trade a fixed window makes, and the reason it is the cheap one.</p>
-<p>A period opens on the first event after the last one closed. With <code>align</code> it opens on a multiple of <code>period</code> on the caller's clock instead, so with a Unix clock a daily quota resets at midnight UTC rather than a day after first use.</p>
-<p>Several processes share one quota by keeping its <a class="ref" href="#Usage"><code>Usage</code></a> in a store and counting with <a class="ref" href="#Period::step"><code>Period::step</code></a>, as a <a class="ref" href="#Bucket"><code>Bucket</code></a> shares its tokens.</p></div>
+<div class="api__doc"><p>A fixed window counter: at most <code>quota</code> events per <code>period</code>, the count starting again when a period ends.</p></div>
 <p class="api__note">Held by the caller. Its fields are private; the methods below are the way in.</p>
 <div class="fns">
 
@@ -404,7 +424,7 @@ drop ×= (size - working) / size</pre>
 <article class="fn" id="Period-left" data-name="period::left">
   <div class="fn__sig"><code><span class="kw">pub</span> <span class="kw">fn</span> <span class="ty">Period</span>::left(self : <span class="ty">Period</span>,&#8203; now : <span class="ty">Int64</span>) -&gt; <span class="ty">Int32</span></code></div>
   <div class="fn__doc"><p>How many events remain in the current period.</p></div>
-  <table class="params"><thead><tr><th>parameter</th><th>type</th><th>default</th><th>what it is</th></tr></thead><tbody><tr><td class="pname"><code>now</code></td><td class="ptype"><code>Int64</code></td><td class="pdef">—</td><td class="pdoc">the caller's clock reading, in nanoseconds</td></tr></tbody></table>
+  <table class="params"><thead><tr><th>parameter</th><th>type</th><th>default</th><th>what it is</th></tr></thead><tbody><tr><td class="pname"><code>now</code></td><td class="ptype"><code>Int64</code></td><td class="pdef">—</td><td class="pdoc"></td></tr></tbody></table>
 </article>
 
 <article class="fn" id="Period-new" data-name="period::new">
@@ -415,13 +435,13 @@ drop ×= (size - working) / size</pre>
 
 <article class="fn" id="Period-next" data-name="period::next">
   <div class="fn__sig"><code><span class="kw">pub</span> <span class="kw">fn</span> <span class="ty">Period</span>::next(self : <span class="ty">Period</span>,&#8203; now : <span class="ty">Int64</span>) -&gt; <span class="ty">@moondate.<span class="ty">Span</span></span></code></div>
-  <div class="fn__doc"><p>How long until the current period ends. Zero when no period is open, because the next event would open one.</p></div>
-  <table class="params"><thead><tr><th>parameter</th><th>type</th><th>default</th><th>what it is</th></tr></thead><tbody><tr><td class="pname"><code>now</code></td><td class="ptype"><code>Int64</code></td><td class="pdef">—</td><td class="pdoc">the caller's clock reading, in nanoseconds</td></tr></tbody></table>
+  <div class="fn__doc"><p>How long until the current period ends.</p></div>
+  <table class="params"><thead><tr><th>parameter</th><th>type</th><th>default</th><th>what it is</th></tr></thead><tbody><tr><td class="pname"><code>now</code></td><td class="ptype"><code>Int64</code></td><td class="pdef">—</td><td class="pdoc"></td></tr></tbody></table>
 </article>
 
 <article class="fn" id="Period-opening" data-name="period::opening">
   <div class="fn__sig"><code><span class="kw">pub</span> <span class="kw">fn</span> <span class="ty">Period</span>::opening(self : <span class="ty">Period</span>) -&gt; <span class="ty">Usage</span></code></div>
-  <div class="fn__doc"><p>The state of a period no event has touched: what a store with no entry for the key stands for.</p></div>
+  <div class="fn__doc"><p>The state of a period no event has touched.</p></div>
   
 </article>
 
@@ -431,17 +451,22 @@ drop ×= (size - working) / size</pre>
   <table class="params"><thead><tr><th>parameter</th><th>type</th><th>default</th><th>what it is</th></tr></thead><tbody><tr><td class="pname"><code>…</code></td><td class="ptype"><code></code></td><td class="pdef">—</td><td class="pdoc"></td></tr></tbody></table>
 </article>
 
+<article class="fn" id="Period-snapshot" data-name="period::snapshot">
+  <div class="fn__sig"><code><span class="kw">pub</span> <span class="kw">fn</span> <span class="ty">Period</span>::snapshot(self : <span class="ty">Period</span>,&#8203; now : <span class="ty">Int64</span>) -&gt; <span class="ty">QuotaSnapshot</span></code></div>
+  <div class="fn__doc"><p>Return an IETF <code>RateLimit</code>-aligned snapshot of the fixed period at <code>now</code>.</p></div>
+  <table class="params"><thead><tr><th>parameter</th><th>type</th><th>default</th><th>what it is</th></tr></thead><tbody><tr><td class="pname"><code>now</code></td><td class="ptype"><code>Int64</code></td><td class="pdef">—</td><td class="pdoc"></td></tr></tbody></table>
+</article>
+
 <article class="fn" id="Period-step" data-name="period::step">
   <div class="fn__sig"><code><span class="kw">pub</span> <span class="kw">fn</span> <span class="ty">Period</span>::step(self : <span class="ty">Period</span>,&#8203; state : <span class="ty">Usage</span>,&#8203; now : <span class="ty">Int64</span>) -&gt; <span class="ty">Counted</span></code></div>
-  <div class="fn__doc"><p>Count one event at <code>now</code> against <code>state</code>, leaving the period untouched.</p>
-<p>This is the whole of the arithmetic, and the seam for a quota shared by several processes: read the state out of the store — <a class="ref" href="#Period::opening"><code>Period::opening</code></a> when the key is missing — count here, and write <code>state</code> back only if the stored value has not changed in between; on a clash, read again and count again. The compare-and-set is what stops two writers from both spending the last event of a quota, as with <a class="ref" href="#Bucket::step"><code>Bucket::step</code></a>.</p></div>
-  <table class="params"><thead><tr><th>parameter</th><th>type</th><th>default</th><th>what it is</th></tr></thead><tbody><tr><td class="pname"><code>state</code></td><td class="ptype"><code>Usage</code></td><td class="pdef">—</td><td class="pdoc">the period's state as the store has it</td></tr><tr><td class="pname"><code>now</code></td><td class="ptype"><code>Int64</code></td><td class="pdef">—</td><td class="pdoc">the caller's clock reading, in nanoseconds</td></tr></tbody></table>
+  <div class="fn__doc"><p>Count one event at <code>now</code> against <code>state</code>, leaving the period untouched.</p></div>
+  <table class="params"><thead><tr><th>parameter</th><th>type</th><th>default</th><th>what it is</th></tr></thead><tbody><tr><td class="pname"><code>state</code></td><td class="ptype"><code>Usage</code></td><td class="pdef">—</td><td class="pdoc"></td></tr><tr><td class="pname"><code>now</code></td><td class="ptype"><code>Int64</code></td><td class="pdef">—</td><td class="pdoc"></td></tr></tbody></table>
 </article>
 
 <article class="fn" id="Period-take" data-name="period::take">
   <div class="fn__sig"><code><span class="kw">pub</span> <span class="kw">fn</span> <span class="ty">Period</span>::take(self : <span class="ty">Period</span>,&#8203; now : <span class="ty">Int64</span>) -&gt; <span class="ty">Quota</span></code></div>
   <div class="fn__doc"><p>Count one event at <code>now</code> and say where the quota stands.</p></div>
-  <table class="params"><thead><tr><th>parameter</th><th>type</th><th>default</th><th>what it is</th></tr></thead><tbody><tr><td class="pname"><code>now</code></td><td class="ptype"><code>Int64</code></td><td class="pdef">—</td><td class="pdoc">the caller's clock reading, in nanoseconds</td></tr></tbody></table>
+  <table class="params"><thead><tr><th>parameter</th><th>type</th><th>default</th><th>what it is</th></tr></thead><tbody><tr><td class="pname"><code>now</code></td><td class="ptype"><code>Int64</code></td><td class="pdef">—</td><td class="pdoc"></td></tr></tbody></table>
 </article>
 </div>
 </article>
@@ -451,8 +476,7 @@ drop ×= (size - working) / size</pre>
   <span class="chip chip--kind">enum</span>
   <span class="api__derived">derives Debug, Eq</span>
 </header>
-<div class="api__doc"><p>Where a <a class="ref" href="#Period"><code>Period</code></a> stands after an event: under the quota, exactly on it, or past it.</p>
-<p>The event that hits the quota is still admitted. It is told apart because it is the last one, which is when a caller would warn that the next will be refused.</p></div>
+<div class="api__doc"><p>Where a <a class="ref" href="#Period"><code>Period</code></a> stands after an event: under the quota, exactly on it, or past it.</p></div>
 <ul class="variants"><li><code>Under</code></li><li><code>Hit</code></li><li><code>Over</code></li></ul>
 </article>
 </section>
@@ -463,8 +487,7 @@ drop ×= (size - working) / size</pre>
   <span class="chip chip--kind">struct</span>
   
 </header>
-<div class="api__doc"><p>A count with a ceiling: the concurrency limit a server puts on itself.</p>
-<p>Unlike a rate, this does not depend on time at all — it is how many things are happening at once. A server past its limit answers rather than queues, which is what keeps a queue from becoming the outage.</p></div>
+<div class="api__doc"><p>A count with a ceiling: the concurrency limit a server puts on itself.</p></div>
 <p class="api__note">Held by the caller. Its fields are private; the methods below are the way in.</p>
 <div class="fns">
 
@@ -762,7 +785,36 @@ drop ×= (size - working) / size</pre>
 <article class="fn" id="Aimd-new" data-name="aimd::new">
   <div class="fn__sig"><code><span class="kw">pub</span> <span class="kw">fn</span> <span class="ty">Aimd</span>::new(initial~ : <span class="ty">Int32</span> = aimd.initial,&#8203; min~ : <span class="ty">Int32</span> = aimd.min,&#8203; max~ : <span class="ty">Int32</span> = aimd.max,&#8203; backoff~ : <span class="ty">Double</span> = aimd.backoff,&#8203; timeout~ : <span class="ty">@moondate.<span class="ty">Span</span></span> = aimd.timeout) -&gt; <span class="ty">Aimd</span></code></div>
   <div class="fn__doc"><p>A rule by name, every knob with the preset's value.</p></div>
-  <table class="params"><thead><tr><th>parameter</th><th>type</th><th>default</th><th>what it is</th></tr></thead><tbody><tr><td class="pname"><code>initial</code><i class="lab">~</i></td><td class="ptype"><code>Int32</code></td><td class="pdef"><code class="dflt">aimd.initial</code></td><td class="pdoc">the limit before any call has finished, <code>20</code> in the preset</td></tr><tr><td class="pname"><code>min</code><i class="lab">~</i></td><td class="ptype"><code>Int32</code></td><td class="pdef"><code class="dflt">aimd.min</code></td><td class="pdoc">the least the limit goes to, <code>20</code> in the preset</td></tr><tr><td class="pname"><code>max</code><i class="lab">~</i></td><td class="ptype"><code>Int32</code></td><td class="pdef"><code class="dflt">aimd.max</code></td><td class="pdoc">the most the limit goes to, <code>200</code> in the preset</td></tr><tr><td class="pname"><code>backoff</code><i class="lab">~</i></td><td class="ptype"><code>Double</code></td><td class="pdef"><code class="dflt">aimd.backoff</code></td><td class="pdoc">the share kept after a drop, <code>0.9</code> in the preset</td></tr><tr><td class="pname"><code>timeout</code><i class="lab">~</i></td><td class="ptype"><code>@moondate.Span</code></td><td class="pdef"><code class="dflt">aimd.timeout</code></td><td class="pdoc">a call slower than this counts as a drop, <code>5 s</code> in the preset</td></tr></tbody></table>
+  <table class="params"><thead><tr><th>parameter</th><th>type</th><th>default</th><th>what it is</th></tr></thead><tbody><tr><td class="pname"><code>initial</code><i class="lab">~</i></td><td class="ptype"><code>Int32</code></td><td class="pdef"><code class="dflt">aimd.initial</code></td><td class="pdoc"></td></tr><tr><td class="pname"><code>min</code><i class="lab">~</i></td><td class="ptype"><code>Int32</code></td><td class="pdef"><code class="dflt">aimd.min</code></td><td class="pdoc"></td></tr><tr><td class="pname"><code>max</code><i class="lab">~</i></td><td class="ptype"><code>Int32</code></td><td class="pdef"><code class="dflt">aimd.max</code></td><td class="pdoc"></td></tr><tr><td class="pname"><code>backoff</code><i class="lab">~</i></td><td class="ptype"><code>Double</code></td><td class="pdef"><code class="dflt">aimd.backoff</code></td><td class="pdoc"></td></tr><tr><td class="pname"><code>timeout</code><i class="lab">~</i></td><td class="ptype"><code>@moondate.Span</code></td><td class="pdef"><code class="dflt">aimd.timeout</code></td><td class="pdoc"></td></tr></tbody></table>
+</article>
+
+<article class="fn" id="Aimd-resolve" data-name="aimd::resolve">
+  <div class="fn__sig"><code><span class="kw">pub</span> <span class="kw">fn</span> <span class="ty">Aimd</span>::resolve(base~ : <span class="ty">Aimd</span> = aimd,&#8203; initial? : <span class="ty">Int32</span>,&#8203; min? : <span class="ty">Int32</span>,&#8203; max? : <span class="ty">Int32</span>,&#8203; backoff? : <span class="ty">Double</span>,&#8203; timeout? : <span class="ty">@moondate.<span class="ty">Span</span></span>,&#8203; wins~ : <span class="ty">@moonknob.<span class="ty">Wins</span></span> = <span class="ty">Extra</span>,&#8203; clash~ : <span class="ty">@moonknob.<span class="ty">OnClash</span></span>[<span class="ty">Aimd</span>] = <span class="ty">Ignore</span>,&#8203; loc~ : <span class="ty">SourceLoc</span>) -&gt; <span class="ty">Aimd</span></code></div>
+  <div class="fn__doc"><p>Resolve a base <code>Aimd</code> policy against flat overrides using <code>@moonknob</code>.</p></div>
+  <table class="params"><thead><tr><th>parameter</th><th>type</th><th>default</th><th>what it is</th></tr></thead><tbody><tr><td class="pname"><code>base</code><i class="lab">~</i></td><td class="ptype"><code>Aimd</code></td><td class="pdef"><code class="dflt">aimd</code></td><td class="pdoc"></td></tr><tr><td class="pname"><code>initial?</code></td><td class="ptype"><code>Int32</code></td><td class="pdef">—</td><td class="pdoc"></td></tr><tr><td class="pname"><code>min?</code></td><td class="ptype"><code>Int32</code></td><td class="pdef">—</td><td class="pdoc"></td></tr><tr><td class="pname"><code>max?</code></td><td class="ptype"><code>Int32</code></td><td class="pdef">—</td><td class="pdoc"></td></tr><tr><td class="pname"><code>backoff?</code></td><td class="ptype"><code>Double</code></td><td class="pdef">—</td><td class="pdoc"></td></tr><tr><td class="pname"><code>timeout?</code></td><td class="ptype"><code>@moondate.Span</code></td><td class="pdef">—</td><td class="pdoc"></td></tr><tr><td class="pname"><code>wins</code><i class="lab">~</i></td><td class="ptype"><code>@moonknob.Wins</code></td><td class="pdef"><code class="dflt">Extra</code></td><td class="pdoc"></td></tr><tr><td class="pname"><code>clash</code><i class="lab">~</i></td><td class="ptype"><code>@moonknob.OnClash[Aimd]</code></td><td class="pdef"><code class="dflt">Ignore</code></td><td class="pdoc"></td></tr><tr><td class="pname"><code>loc</code><i class="lab">~</i></td><td class="ptype"><code>SourceLoc</code></td><td class="pdef">—</td><td class="pdoc"></td></tr></tbody></table>
+</article>
+</div>
+</article>
+<article class="api" id="BreakerState" data-name="breakerstate">
+<header class="api__head">
+  <h3 class="api__name">BreakerState</h3>
+  <span class="chip chip--kind">enum</span>
+  <span class="api__derived">derives Debug, Eq</span>
+</header>
+<div class="api__doc"><p>Explicit state of a classic three-state circuit breaker.</p></div>
+<ul class="variants"><li><code>Closed</code></li><li><code>Open</code></li><li><code>HalfOpen</code></li><li><code>pub impl Show for BreakerState</code></li></ul>
+<div class="fns">
+
+<article class="fn" id="BreakerState-output" data-name="breakerstate::output">
+  <div class="fn__sig"><code><span class="ty">BreakerState</span>::output(… ) -&gt; ?</code></div>
+  
+  <table class="params"><thead><tr><th>parameter</th><th>type</th><th>default</th><th>what it is</th></tr></thead><tbody><tr><td class="pname"><code>…</code></td><td class="ptype"><code></code></td><td class="pdef">—</td><td class="pdoc"></td></tr></tbody></table>
+</article>
+
+<article class="fn" id="BreakerState-to_string" data-name="breakerstate::to_string">
+  <div class="fn__sig"><code><span class="ty">BreakerState</span>::to_string(… ) -&gt; ?</code></div>
+  
+  <table class="params"><thead><tr><th>parameter</th><th>type</th><th>default</th><th>what it is</th></tr></thead><tbody><tr><td class="pname"><code>…</code></td><td class="ptype"><code></code></td><td class="pdef">—</td><td class="pdoc"></td></tr></tbody></table>
 </article>
 </div>
 </article>
@@ -792,6 +844,54 @@ drop ×= (size - working) / size</pre>
   <div class="fn__sig"><code><span class="ty">Chained</span>::release(… ) -&gt; ?</code></div>
   
   <table class="params"><thead><tr><th>parameter</th><th>type</th><th>default</th><th>what it is</th></tr></thead><tbody><tr><td class="pname"><code>…</code></td><td class="ptype"><code></code></td><td class="pdef">—</td><td class="pdoc"></td></tr></tbody></table>
+</article>
+</div>
+</article>
+<article class="api" id="Codel" data-name="codel">
+<header class="api__head">
+  <h3 class="api__name">Codel</h3>
+  <span class="chip chip--kind">struct</span>
+  
+</header>
+<div class="api__doc"><p>Controlled Delay (<code>CoDel</code>) active queue management state machine.</p>
+<p>Tracks whether queue sojourn delay stays continuously above <code>target</code> for a full <code>interval</code>, then drops packets/requests with an inverse-square-root spacing law (<code>interval / sqrt(count)</code>).</p></div>
+<p class="api__note">Held by the caller. Its fields are private; the methods below are the way in.</p>
+<div class="fns">
+
+<article class="fn" id="Codel-is_dropping" data-name="codel::is_dropping">
+  <div class="fn__sig"><code><span class="kw">pub</span> <span class="kw">fn</span> <span class="ty">Codel</span>::is_dropping(self : <span class="ty">Codel</span>) -&gt; <span class="ty">Bool</span></code></div>
+  <div class="fn__doc"><p>Whether the controller is currently in the active dropping phase.</p></div>
+  
+</article>
+
+<article class="fn" id="Codel-new" data-name="codel::new">
+  <div class="fn__sig"><code><span class="kw">pub</span> <span class="kw">fn</span> <span class="ty">Codel</span>::new(config~ : <span class="ty">CodelConfig</span> = codel) -&gt; <span class="ty">Codel</span></code></div>
+  <div class="fn__doc"><p>Create a <code>Codel</code> controller in the non-dropping state.</p></div>
+  <table class="params"><thead><tr><th>parameter</th><th>type</th><th>default</th><th>what it is</th></tr></thead><tbody><tr><td class="pname"><code>config</code><i class="lab">~</i></td><td class="ptype"><code>CodelConfig</code></td><td class="pdef"><code class="dflt">codel</code></td><td class="pdoc"></td></tr></tbody></table>
+</article>
+
+<article class="fn" id="Codel-should_drop" data-name="codel::should_drop">
+  <div class="fn__sig"><code><span class="kw">pub</span> <span class="kw">fn</span> <span class="ty">Codel</span>::should_drop(self : <span class="ty">Codel</span>,&#8203; sojourn : <span class="ty">@moondate.<span class="ty">Span</span></span>,&#8203; now : <span class="ty">Int64</span>) -&gt; <span class="ty">Bool</span></code></div>
+  <div class="fn__doc"><p>Observe one dequeued item's <code>sojourn</code> delay at <code>now</code> (nanoseconds).</p>
+<p>Returns <code>true</code> when the item should be dropped early due to standing queue buildup, and <code>false</code> when it should proceed.</p></div>
+  <table class="params"><thead><tr><th>parameter</th><th>type</th><th>default</th><th>what it is</th></tr></thead><tbody><tr><td class="pname"><code>sojourn</code></td><td class="ptype"><code>@moondate.Span</code></td><td class="pdef">—</td><td class="pdoc"></td></tr><tr><td class="pname"><code>now</code></td><td class="ptype"><code>Int64</code></td><td class="pdef">—</td><td class="pdoc"></td></tr></tbody></table>
+</article>
+</div>
+</article>
+<article class="api" id="CodelConfig" data-name="codelconfig">
+<header class="api__head">
+  <h3 class="api__name">CodelConfig</h3>
+  <span class="chip chip--kind">struct</span>
+  <span class="api__derived">derives Debug, Eq</span>
+</header>
+<div class="api__doc"><p>Configuration for the CoDel (Controlled Delay) queue sojourn controller (Nichols &amp; Jacobson, CACM 2012).</p></div>
+<table class="params"><thead><tr><th>field</th><th>type</th><th>what it is</th></tr></thead><tbody><tr><td class="pname"><code>target</code></td><td class="ptype"><code>@moondate.Span</code></td><td class="pdoc">Target maximum standing queue sojourn delay.</td></tr><tr><td class="pname"><code>interval</code></td><td class="ptype"><code>@moondate.Span</code></td><td class="pdoc">Sliding interval over which minimum sojourn must exceed <code>target</code> to drop.</td></tr></tbody></table>
+<div class="fns">
+
+<article class="fn" id="CodelConfig-resolve" data-name="codelconfig::resolve">
+  <div class="fn__sig"><code><span class="kw">pub</span> <span class="kw">fn</span> <span class="ty">CodelConfig</span>::resolve(base~ : <span class="ty">CodelConfig</span> = codel,&#8203; target? : <span class="ty">@moondate.<span class="ty">Span</span></span>,&#8203; interval? : <span class="ty">@moondate.<span class="ty">Span</span></span>,&#8203; wins~ : <span class="ty">@moonknob.<span class="ty">Wins</span></span> = <span class="ty">Extra</span>,&#8203; clash~ : <span class="ty">@moonknob.<span class="ty">OnClash</span></span>[<span class="ty">CodelConfig</span>] = <span class="ty">Ignore</span>,&#8203; loc~ : <span class="ty">SourceLoc</span>) -&gt; <span class="ty">CodelConfig</span></code></div>
+  <div class="fn__doc"><p>Resolve a <code>CodelConfig</code> policy against flat overrides using <code>@moonknob</code>.</p></div>
+  <table class="params"><thead><tr><th>parameter</th><th>type</th><th>default</th><th>what it is</th></tr></thead><tbody><tr><td class="pname"><code>base</code><i class="lab">~</i></td><td class="ptype"><code>CodelConfig</code></td><td class="pdef"><code class="dflt">codel</code></td><td class="pdoc"></td></tr><tr><td class="pname"><code>target?</code></td><td class="ptype"><code>@moondate.Span</code></td><td class="pdef">—</td><td class="pdoc"></td></tr><tr><td class="pname"><code>interval?</code></td><td class="ptype"><code>@moondate.Span</code></td><td class="pdef">—</td><td class="pdoc"></td></tr><tr><td class="pname"><code>wins</code><i class="lab">~</i></td><td class="ptype"><code>@moonknob.Wins</code></td><td class="pdef"><code class="dflt">Extra</code></td><td class="pdoc"></td></tr><tr><td class="pname"><code>clash</code><i class="lab">~</i></td><td class="ptype"><code>@moonknob.OnClash[CodelConfig]</code></td><td class="pdef"><code class="dflt">Ignore</code></td><td class="pdoc"></td></tr><tr><td class="pname"><code>loc</code><i class="lab">~</i></td><td class="ptype"><code>SourceLoc</code></td><td class="pdef">—</td><td class="pdoc"></td></tr></tbody></table>
 </article>
 </div>
 </article>
@@ -889,6 +989,82 @@ drop ×= (size - working) / size</pre>
 </article>
 </div>
 </article>
+<article class="api" id="Gcra" data-name="gcra">
+<header class="api__head">
+  <h3 class="api__name">Gcra</h3>
+  <span class="chip chip--kind">struct</span>
+  
+</header>
+<div class="api__doc"><p>Generic Cell Rate Algorithm (<code>GCRA</code>) leaky-bucket rate limiter backed by a single <code>Int64</code> Theoretical Arrival Time (<code>TAT</code>) in nanoseconds.</p>
+<p>Unlike floating-point token buckets, <code>GCRA</code> accumulates zero IEEE-754 drift across billions of high-frequency calls and supports single-word lock-free CAS sharing via <a class="ref" href="#Gcra::step"><code>Gcra::step</code></a>.</p></div>
+<p class="api__note">Held by the caller. Its fields are private; the methods below are the way in.</p>
+<div class="fns">
+
+<article class="fn" id="Gcra-acquire" data-name="gcra::acquire">
+  <div class="fn__sig"><code><span class="ty">Gcra</span>::acquire(… ) -&gt; ?</code></div>
+  
+  <table class="params"><thead><tr><th>parameter</th><th>type</th><th>default</th><th>what it is</th></tr></thead><tbody><tr><td class="pname"><code>…</code></td><td class="ptype"><code></code></td><td class="pdef">—</td><td class="pdoc"></td></tr></tbody></table>
+</article>
+
+<article class="fn" id="Gcra-new" data-name="gcra::new">
+  <div class="fn__sig"><code><span class="kw">pub</span> <span class="kw">fn</span> <span class="ty">Gcra</span>::new(emission : <span class="ty">@moondate.<span class="ty">Span</span></span>,&#8203; burst~ : <span class="ty">Int32</span> = <span class="nu">1</span>,&#8203; now~ : <span class="ty">Int64</span> = 0L) -&gt; <span class="ty">Gcra</span></code></div>
+  <div class="fn__doc"><p>Construct a <code>Gcra</code> limiter admitting <code>burst</code> requests immediately and then one request per <code>emission</code> interval.</p></div>
+  <table class="params"><thead><tr><th>parameter</th><th>type</th><th>default</th><th>what it is</th></tr></thead><tbody><tr><td class="pname"><code>emission</code></td><td class="ptype"><code>@moondate.Span</code></td><td class="pdef">—</td><td class="pdoc">spacing between steady-state requests (clamped to <code>&gt;= 1 ns</code>)</td></tr><tr><td class="pname"><code>burst</code><i class="lab">~</i></td><td class="ptype"><code>Int32</code></td><td class="pdef"><code class="dflt">1</code></td><td class="pdoc">maximum immediate burst size (clamped to <code>&gt;= 1</code>)</td></tr><tr><td class="pname"><code>now</code><i class="lab">~</i></td><td class="ptype"><code>Int64</code></td><td class="pdef"><code class="dflt">0L</code></td><td class="pdoc">initial clock reading in nanoseconds</td></tr></tbody></table>
+</article>
+
+<article class="fn" id="Gcra-next" data-name="gcra::next">
+  <div class="fn__sig"><code><span class="kw">pub</span> <span class="kw">fn</span> <span class="ty">Gcra</span>::next(self : <span class="ty">Gcra</span>,&#8203; now : <span class="ty">Int64</span>,&#8203; cost~ : <span class="ty">Int32</span> = <span class="nu">1</span>) -&gt; <span class="ty">@moondate.<span class="ty">Span</span></span></code></div>
+  <div class="fn__doc"><p>Wait duration until <code>cost</code> permits would be conforming, without consuming.</p></div>
+  <table class="params"><thead><tr><th>parameter</th><th>type</th><th>default</th><th>what it is</th></tr></thead><tbody><tr><td class="pname"><code>now</code></td><td class="ptype"><code>Int64</code></td><td class="pdef">—</td><td class="pdoc"></td></tr><tr><td class="pname"><code>cost</code><i class="lab">~</i></td><td class="ptype"><code>Int32</code></td><td class="pdef"><code class="dflt">1</code></td><td class="pdoc"></td></tr></tbody></table>
+</article>
+
+<article class="fn" id="Gcra-per_second" data-name="gcra::per_second">
+  <div class="fn__sig"><code><span class="kw">pub</span> <span class="kw">fn</span> <span class="ty">Gcra</span>::per_second(rate : <span class="ty">Int32</span>,&#8203; burst~ : <span class="ty">Int32</span> = <span class="nu">0</span>,&#8203; now~ : <span class="ty">Int64</span> = 0L) -&gt; <span class="ty">Gcra</span></code></div>
+  <div class="fn__doc"><p>Construct a <code>Gcra</code> limiter from a target <code>rate</code> (events per second) and <code>burst</code> capacity.</p></div>
+  <table class="params"><thead><tr><th>parameter</th><th>type</th><th>default</th><th>what it is</th></tr></thead><tbody><tr><td class="pname"><code>rate</code></td><td class="ptype"><code>Int32</code></td><td class="pdef">—</td><td class="pdoc"></td></tr><tr><td class="pname"><code>burst</code><i class="lab">~</i></td><td class="ptype"><code>Int32</code></td><td class="pdef"><code class="dflt">0</code></td><td class="pdoc"></td></tr><tr><td class="pname"><code>now</code><i class="lab">~</i></td><td class="ptype"><code>Int64</code></td><td class="pdef"><code class="dflt">0L</code></td><td class="pdoc"></td></tr></tbody></table>
+</article>
+
+<article class="fn" id="Gcra-release" data-name="gcra::release">
+  <div class="fn__sig"><code><span class="ty">Gcra</span>::release(… ) -&gt; ?</code></div>
+  
+  <table class="params"><thead><tr><th>parameter</th><th>type</th><th>default</th><th>what it is</th></tr></thead><tbody><tr><td class="pname"><code>…</code></td><td class="ptype"><code></code></td><td class="pdef">—</td><td class="pdoc"></td></tr></tbody></table>
+</article>
+
+<article class="fn" id="Gcra-snapshot" data-name="gcra::snapshot">
+  <div class="fn__sig"><code><span class="kw">pub</span> <span class="kw">fn</span> <span class="ty">Gcra</span>::snapshot(self : <span class="ty">Gcra</span>,&#8203; now : <span class="ty">Int64</span>) -&gt; <span class="ty">QuotaSnapshot</span></code></div>
+  <div class="fn__doc"><p>Return an IETF <code>RateLimit</code>-aligned snapshot of the limiter at <code>now</code>.</p></div>
+  <table class="params"><thead><tr><th>parameter</th><th>type</th><th>default</th><th>what it is</th></tr></thead><tbody><tr><td class="pname"><code>now</code></td><td class="ptype"><code>Int64</code></td><td class="pdef">—</td><td class="pdoc"></td></tr></tbody></table>
+</article>
+
+<article class="fn" id="Gcra-step" data-name="gcra::step">
+  <div class="fn__sig"><code><span class="kw">pub</span> <span class="kw">fn</span> <span class="ty">Gcra</span>::step(self : <span class="ty">Gcra</span>,&#8203; tat : <span class="ty">Int64</span>,&#8203; now : <span class="ty">Int64</span>,&#8203; cost~ : <span class="ty">Int32</span> = <span class="nu">1</span>) -&gt; <span class="ty">GcraGrant</span></code></div>
+  <div class="fn__doc"><p>Pure <code>GCRA</code> transition against an explicit <code>tat</code> at <code>now</code> for <code>cost</code> permits.</p>
+<p>Leaves <code>self</code> unchanged so distributed callers can execute a lock-free compare-and-swap loop over a single <code>Int64</code>.</p></div>
+  <table class="params"><thead><tr><th>parameter</th><th>type</th><th>default</th><th>what it is</th></tr></thead><tbody><tr><td class="pname"><code>tat</code></td><td class="ptype"><code>Int64</code></td><td class="pdef">—</td><td class="pdoc"></td></tr><tr><td class="pname"><code>now</code></td><td class="ptype"><code>Int64</code></td><td class="pdef">—</td><td class="pdoc"></td></tr><tr><td class="pname"><code>cost</code><i class="lab">~</i></td><td class="ptype"><code>Int32</code></td><td class="pdef"><code class="dflt">1</code></td><td class="pdoc"></td></tr></tbody></table>
+</article>
+
+<article class="fn" id="Gcra-take" data-name="gcra::take">
+  <div class="fn__sig"><code><span class="kw">pub</span> <span class="kw">fn</span> <span class="ty">Gcra</span>::take(self : <span class="ty">Gcra</span>,&#8203; now : <span class="ty">Int64</span>,&#8203; cost~ : <span class="ty">Int32</span> = <span class="nu">1</span>) -&gt; <span class="ty">Bool</span></code></div>
+  <div class="fn__doc"><p>Consume <code>cost</code> permits at <code>now</code>, returning whether the request is admitted.</p></div>
+  <table class="params"><thead><tr><th>parameter</th><th>type</th><th>default</th><th>what it is</th></tr></thead><tbody><tr><td class="pname"><code>now</code></td><td class="ptype"><code>Int64</code></td><td class="pdef">—</td><td class="pdoc"></td></tr><tr><td class="pname"><code>cost</code><i class="lab">~</i></td><td class="ptype"><code>Int32</code></td><td class="pdef"><code class="dflt">1</code></td><td class="pdoc"></td></tr></tbody></table>
+</article>
+
+<article class="fn" id="Gcra-tat" data-name="gcra::tat">
+  <div class="fn__sig"><code><span class="kw">pub</span> <span class="kw">fn</span> <span class="ty">Gcra</span>::tat(self : <span class="ty">Gcra</span>) -&gt; <span class="ty">Int64</span></code></div>
+  <div class="fn__doc"><p>Current Theoretical Arrival Time (<code>TAT</code>) in nanoseconds.</p></div>
+  
+</article>
+</div>
+</article>
+<article class="api" id="GcraGrant" data-name="gcragrant">
+<header class="api__head">
+  <h3 class="api__name">GcraGrant</h3>
+  <span class="chip chip--kind">struct</span>
+  <span class="api__derived">derives Debug, Eq</span>
+</header>
+<div class="api__doc"><p>Outcome of one pure Generic Cell Rate Algorithm (<code>GCRA</code>) step.</p></div>
+<table class="params"><thead><tr><th>field</th><th>type</th><th>what it is</th></tr></thead><tbody><tr><td class="pname"><code>granted</code></td><td class="ptype"><code>Bool</code></td><td class="pdoc">Whether the cell/request is conforming and admitted.</td></tr><tr><td class="pname"><code>tat</code></td><td class="ptype"><code>Int64</code></td><td class="pdoc">Updated Theoretical Arrival Time (<code>TAT</code>) in nanoseconds to persist via CAS.</td></tr><tr><td class="pname"><code>retry_after</code></td><td class="ptype"><code>@moondate.Span</code></td><td class="pdoc">Zero when granted; otherwise exact nanoseconds until conformance.</td></tr><tr><td class="pname"><code>reset_after</code></td><td class="ptype"><code>@moondate.Span</code></td><td class="pdoc">Nanoseconds until full burst capacity is restored.</td></tr><tr><td class="pname"><code>remaining</code></td><td class="ptype"><code>Int32</code></td><td class="pdoc">Whole remaining permits immediately available after this step.</td></tr></tbody></table>
+</article>
 <article class="api" id="Gradient" data-name="gradient">
 <header class="api__head">
   <h3 class="api__name">Gradient</h3>
@@ -903,7 +1079,13 @@ drop ×= (size - working) / size</pre>
 <article class="fn" id="Gradient-new" data-name="gradient::new">
   <div class="fn__sig"><code><span class="kw">pub</span> <span class="kw">fn</span> <span class="ty">Gradient</span>::new(initial~ : <span class="ty">Int32</span> = gradient.initial,&#8203; min~ : <span class="ty">Int32</span> = gradient.min,&#8203; max~ : <span class="ty">Int32</span> = gradient.max,&#8203; smoothing~ : <span class="ty">Double</span> = gradient.smoothing,&#8203; queue~ : <span class="ty">Int32</span> = gradient.queue,&#8203; window~ : <span class="ty">Int32</span> = gradient.window,&#8203; tolerance~ : <span class="ty">Double</span> = gradient.tolerance) -&gt; <span class="ty">Gradient</span></code></div>
   <div class="fn__doc"><p>A rule by name, every knob with the preset's value.</p></div>
-  <table class="params"><thead><tr><th>parameter</th><th>type</th><th>default</th><th>what it is</th></tr></thead><tbody><tr><td class="pname"><code>initial</code><i class="lab">~</i></td><td class="ptype"><code>Int32</code></td><td class="pdef"><code class="dflt">gradient.initial</code></td><td class="pdoc">the limit before any call has finished, <code>20</code> in the preset</td></tr><tr><td class="pname"><code>min</code><i class="lab">~</i></td><td class="ptype"><code>Int32</code></td><td class="pdef"><code class="dflt">gradient.min</code></td><td class="pdoc">the least the limit goes to, <code>20</code> in the preset</td></tr><tr><td class="pname"><code>max</code><i class="lab">~</i></td><td class="ptype"><code>Int32</code></td><td class="pdef"><code class="dflt">gradient.max</code></td><td class="pdoc">the most the limit goes to, <code>200</code> in the preset</td></tr><tr><td class="pname"><code>smoothing</code><i class="lab">~</i></td><td class="ptype"><code>Double</code></td><td class="pdef"><code class="dflt">gradient.smoothing</code></td><td class="pdoc">how far towards each new estimate the limit moves, <code>0.2</code> in the preset</td></tr><tr><td class="pname"><code>queue</code><i class="lab">~</i></td><td class="ptype"><code>Int32</code></td><td class="pdef"><code class="dflt">gradient.queue</code></td><td class="pdoc">slots added to every estimate, <code>4</code> in the preset</td></tr><tr><td class="pname"><code>window</code><i class="lab">~</i></td><td class="ptype"><code>Int32</code></td><td class="pdef"><code class="dflt">gradient.window</code></td><td class="pdoc">calls the long-run average spans, <code>600</code> in the preset</td></tr><tr><td class="pname"><code>tolerance</code><i class="lab">~</i></td><td class="ptype"><code>Double</code></td><td class="pdef"><code class="dflt">gradient.tolerance</code></td><td class="pdoc">how much slower than the average a call may be, <code>1.5</code> in the preset</td></tr></tbody></table>
+  <table class="params"><thead><tr><th>parameter</th><th>type</th><th>default</th><th>what it is</th></tr></thead><tbody><tr><td class="pname"><code>initial</code><i class="lab">~</i></td><td class="ptype"><code>Int32</code></td><td class="pdef"><code class="dflt">gradient.initial</code></td><td class="pdoc"></td></tr><tr><td class="pname"><code>min</code><i class="lab">~</i></td><td class="ptype"><code>Int32</code></td><td class="pdef"><code class="dflt">gradient.min</code></td><td class="pdoc"></td></tr><tr><td class="pname"><code>max</code><i class="lab">~</i></td><td class="ptype"><code>Int32</code></td><td class="pdef"><code class="dflt">gradient.max</code></td><td class="pdoc"></td></tr><tr><td class="pname"><code>smoothing</code><i class="lab">~</i></td><td class="ptype"><code>Double</code></td><td class="pdef"><code class="dflt">gradient.smoothing</code></td><td class="pdoc"></td></tr><tr><td class="pname"><code>queue</code><i class="lab">~</i></td><td class="ptype"><code>Int32</code></td><td class="pdef"><code class="dflt">gradient.queue</code></td><td class="pdoc"></td></tr><tr><td class="pname"><code>window</code><i class="lab">~</i></td><td class="ptype"><code>Int32</code></td><td class="pdef"><code class="dflt">gradient.window</code></td><td class="pdoc"></td></tr><tr><td class="pname"><code>tolerance</code><i class="lab">~</i></td><td class="ptype"><code>Double</code></td><td class="pdef"><code class="dflt">gradient.tolerance</code></td><td class="pdoc"></td></tr></tbody></table>
+</article>
+
+<article class="fn" id="Gradient-resolve" data-name="gradient::resolve">
+  <div class="fn__sig"><code><span class="kw">pub</span> <span class="kw">fn</span> <span class="ty">Gradient</span>::resolve(base~ : <span class="ty">Gradient</span> = gradient,&#8203; initial? : <span class="ty">Int32</span>,&#8203; min? : <span class="ty">Int32</span>,&#8203; max? : <span class="ty">Int32</span>,&#8203; smoothing? : <span class="ty">Double</span>,&#8203; queue? : <span class="ty">Int32</span>,&#8203; window? : <span class="ty">Int32</span>,&#8203; tolerance? : <span class="ty">Double</span>,&#8203; wins~ : <span class="ty">@moonknob.<span class="ty">Wins</span></span> = <span class="ty">Extra</span>,&#8203; clash~ : <span class="ty">@moonknob.<span class="ty">OnClash</span></span>[<span class="ty">Gradient</span>] = <span class="ty">Ignore</span>,&#8203; loc~ : <span class="ty">SourceLoc</span>) -&gt; <span class="ty">Gradient</span></code></div>
+  <div class="fn__doc"><p>Resolve a base <code>Gradient</code> policy against flat overrides using <code>@moonknob</code>.</p></div>
+  <table class="params"><thead><tr><th>parameter</th><th>type</th><th>default</th><th>what it is</th></tr></thead><tbody><tr><td class="pname"><code>base</code><i class="lab">~</i></td><td class="ptype"><code>Gradient</code></td><td class="pdef"><code class="dflt">gradient</code></td><td class="pdoc"></td></tr><tr><td class="pname"><code>initial?</code></td><td class="ptype"><code>Int32</code></td><td class="pdef">—</td><td class="pdoc"></td></tr><tr><td class="pname"><code>min?</code></td><td class="ptype"><code>Int32</code></td><td class="pdef">—</td><td class="pdoc"></td></tr><tr><td class="pname"><code>max?</code></td><td class="ptype"><code>Int32</code></td><td class="pdef">—</td><td class="pdoc"></td></tr><tr><td class="pname"><code>smoothing?</code></td><td class="ptype"><code>Double</code></td><td class="pdef">—</td><td class="pdoc"></td></tr><tr><td class="pname"><code>queue?</code></td><td class="ptype"><code>Int32</code></td><td class="pdef">—</td><td class="pdoc"></td></tr><tr><td class="pname"><code>window?</code></td><td class="ptype"><code>Int32</code></td><td class="pdef">—</td><td class="pdoc"></td></tr><tr><td class="pname"><code>tolerance?</code></td><td class="ptype"><code>Double</code></td><td class="pdef">—</td><td class="pdoc"></td></tr><tr><td class="pname"><code>wins</code><i class="lab">~</i></td><td class="ptype"><code>@moonknob.Wins</code></td><td class="pdef"><code class="dflt">Extra</code></td><td class="pdoc"></td></tr><tr><td class="pname"><code>clash</code><i class="lab">~</i></td><td class="ptype"><code>@moonknob.OnClash[Gradient]</code></td><td class="pdef"><code class="dflt">Ignore</code></td><td class="pdoc"></td></tr><tr><td class="pname"><code>loc</code><i class="lab">~</i></td><td class="ptype"><code>SourceLoc</code></td><td class="pdef">—</td><td class="pdoc"></td></tr></tbody></table>
 </article>
 </div>
 </article>
@@ -925,7 +1107,7 @@ drop ×= (size - working) / size</pre>
 
 <article class="fn" id="Lease-ignore" data-name="lease::ignore">
   <div class="fn__sig"><code><span class="kw">pub</span> <span class="kw">fn</span> <span class="ty">Lease</span>::ignore(self : <span class="ty">Lease</span>) -&gt; <span class="ty">Unit</span></code></div>
-  <div class="fn__doc"><p>The call ended in a way that says nothing about load, such as a bad request. It leaves flight and is not a sample.</p></div>
+  <div class="fn__doc"><p>The call ended in a way that says nothing about load, such as a bad request.</p></div>
   
 </article>
 
@@ -942,8 +1124,7 @@ drop ×= (size - working) / size</pre>
   <span class="chip chip--kind">struct</span>
   
 </header>
-<div class="api__doc"><p>A concurrency limit that adapts to the response times of the calls it lets through.</p>
-<p>Ask with <a class="ref" href="#Limiter::acquire"><code>Limiter::acquire</code></a> before each call. <code>None</code> means the limit is reached and the call should be refused or queued; <code>Some</code> is a lease to settle once the call is done, which is where the rule learns.</p></div>
+<div class="api__doc"><p>A concurrency limit that adapts to the response times of the calls it lets through.</p></div>
 <p class="api__note">Held by the caller. Its fields are private; the methods below are the way in.</p>
 <div class="fns">
 
@@ -974,7 +1155,7 @@ drop ×= (size - working) / size</pre>
 <article class="fn" id="Limiter-new" data-name="limiter::new">
   <div class="fn__sig"><code><span class="kw">pub</span> <span class="kw">fn</span> <span class="ty">Limiter</span>::new(rule~ : <span class="ty">Rule</span> = <span class="ty">Vegas</span>(vegas)</code></div>
   <div class="fn__doc"><p>A limiter on one of the rules that ship.</p></div>
-  <table class="params"><thead><tr><th>parameter</th><th>type</th><th>default</th><th>what it is</th></tr></thead><tbody><tr><td class="pname"><code>rule</code><i class="lab">~</i></td><td class="ptype"><code>Rule</code></td><td class="pdef"><code class="dflt">Vegas(vegas</code></td><td class="pdoc">how the limit moves; <code>Vegas(vegas)</code> by default, as in Netflix concurrency-limits</td></tr><tr><td class="pname"><code>roll</code></td><td class="ptype">—</td><td class="pdef">—</td><td class="pdoc">a draw from 0 to 1, used by Vegas and MinRtt to spread their measurements of the fastest call so a fleet does not take them in step; a constant <code>0.5</code> by default</td></tr></tbody></table>
+  <table class="params"><thead><tr><th>parameter</th><th>type</th><th>default</th><th>what it is</th></tr></thead><tbody><tr><td class="pname"><code>rule</code><i class="lab">~</i></td><td class="ptype"><code>Rule</code></td><td class="pdef"><code class="dflt">Vegas(vegas</code></td><td class="pdoc"></td></tr></tbody></table>
 </article>
 </div>
 </article>
@@ -984,15 +1165,20 @@ drop ×= (size - working) / size</pre>
   <span class="chip chip--kind">struct</span>
   <span class="api__derived">derives Debug, Eq</span>
 </header>
-<div class="api__doc"><p>The first gradient rule: the gradient between the fastest response time seen and the latest one. Calls slower than the fastest by more than <code>tolerance</code> shrink the limit in proportion; a drop cuts it by <code>backoff</code>. Every <code>probe</code> calls or so, the limit falls to the queue size and the fastest time is measured afresh, so that a baseline taken when the service was idle does not hold forever.</p>
-<p><a class="ref" href="#Gradient"><code>Gradient</code></a> replaced it as the default: a minimum never forgets a lucky call, and the probes cost a dip in throughput. It is here for the services tuned to it. The preset is <a class="ref" href="#min_rtt"><code>min_rtt</code></a>; build another with <a class="ref" href="#MinRtt::new"><code>MinRtt::new</code></a>, or update one in place with <code>{ ..min_rtt, probe: 0 }</code>.</p></div>
-<table class="params"><thead><tr><th>field</th><th>type</th><th>what it is</th></tr></thead><tbody><tr><td class="pname"><code>initial</code></td><td class="ptype"><code>Int32</code></td><td class="pdoc">The limit before any call has finished.</td></tr><tr><td class="pname"><code>min</code></td><td class="ptype"><code>Int32</code></td><td class="pdoc">The limit never goes under this.</td></tr><tr><td class="pname"><code>max</code></td><td class="ptype"><code>Int32</code></td><td class="pdoc">The limit never goes over this.</td></tr><tr><td class="pname"><code>smoothing</code></td><td class="ptype"><code>Double</code></td><td class="pdoc">How far towards a lower estimate the limit moves, from 0 to 1.</td></tr><tr><td class="pname"><code>queue</code></td><td class="ptype"><code>Queue</code></td><td class="pdoc">Slots added to every estimate.</td></tr><tr><td class="pname"><code>tolerance</code></td><td class="ptype"><code>Double</code></td><td class="pdoc">How much slower than the fastest call a call may be before the limit shrinks.</td></tr><tr><td class="pname"><code>probe</code></td><td class="ptype"><code>Int32</code></td><td class="pdoc">Calls between probes, give or take a random share of as many again; 0 never probes.</td></tr><tr><td class="pname"><code>backoff</code></td><td class="ptype"><code>Double</code></td><td class="pdoc">The share of the limit kept after a drop.</td></tr></tbody></table>
+<div class="api__doc"><p>The first gradient rule: the gradient between the fastest response time seen and the latest one.</p></div>
+<table class="params"><thead><tr><th>field</th><th>type</th><th>what it is</th></tr></thead><tbody><tr><td class="pname"><code>initial</code></td><td class="ptype"><code>Int32</code></td><td class="pdoc">The limit before any call has finished.</td></tr><tr><td class="pname"><code>min</code></td><td class="ptype"><code>Int32</code></td><td class="pdoc">The limit never goes under this.</td></tr><tr><td class="pname"><code>max</code></td><td class="ptype"><code>Int32</code></td><td class="pdoc">The limit never goes over this.</td></tr><tr><td class="pname"><code>smoothing</code></td><td class="ptype"><code>Double</code></td><td class="pdoc">How far towards a lower estimate the limit moves, from 0 to 1.</td></tr><tr><td class="pname"><code>queue</code></td><td class="ptype"><code>Queue</code></td><td class="pdoc">Slots added to every estimate.</td></tr><tr><td class="pname"><code>tolerance</code></td><td class="ptype"><code>Double</code></td><td class="pdoc">How much slower than the fastest call a call may be before the limit shrinks.</td></tr><tr><td class="pname"><code>probe</code></td><td class="ptype"><code>Int32</code></td><td class="pdoc">Calls between probes; 0 never probes.</td></tr><tr><td class="pname"><code>backoff</code></td><td class="ptype"><code>Double</code></td><td class="pdoc">The share of the limit kept after a drop.</td></tr></tbody></table>
 <div class="fns">
 
 <article class="fn" id="MinRtt-new" data-name="minrtt::new">
   <div class="fn__sig"><code><span class="kw">pub</span> <span class="kw">fn</span> <span class="ty">MinRtt</span>::new(initial~ : <span class="ty">Int32</span> = min_rtt.initial,&#8203; min~ : <span class="ty">Int32</span> = min_rtt.min,&#8203; max~ : <span class="ty">Int32</span> = min_rtt.max,&#8203; smoothing~ : <span class="ty">Double</span> = min_rtt.smoothing,&#8203; queue~ : <span class="ty">Queue</span> = min_rtt.queue,&#8203; tolerance~ : <span class="ty">Double</span> = min_rtt.tolerance,&#8203; probe~ : <span class="ty">Int32</span> = min_rtt.probe,&#8203; backoff~ : <span class="ty">Double</span> = min_rtt.backoff) -&gt; <span class="ty">MinRtt</span></code></div>
   <div class="fn__doc"><p>The first gradient rule by name, every knob with the preset's value.</p></div>
-  <table class="params"><thead><tr><th>parameter</th><th>type</th><th>default</th><th>what it is</th></tr></thead><tbody><tr><td class="pname"><code>initial</code><i class="lab">~</i></td><td class="ptype"><code>Int32</code></td><td class="pdef"><code class="dflt">min_rtt.initial</code></td><td class="pdoc">the limit before any call has finished, <code>50</code> in the preset</td></tr><tr><td class="pname"><code>min</code><i class="lab">~</i></td><td class="ptype"><code>Int32</code></td><td class="pdef"><code class="dflt">min_rtt.min</code></td><td class="pdoc">the least the limit goes to, <code>1</code> in the preset</td></tr><tr><td class="pname"><code>max</code><i class="lab">~</i></td><td class="ptype"><code>Int32</code></td><td class="pdef"><code class="dflt">min_rtt.max</code></td><td class="pdoc">the most the limit goes to, <code>1000</code> in the preset</td></tr><tr><td class="pname"><code>smoothing</code><i class="lab">~</i></td><td class="ptype"><code>Double</code></td><td class="pdef"><code class="dflt">min_rtt.smoothing</code></td><td class="pdoc">how far towards a lower estimate the limit moves, <code>0.2</code> in the preset</td></tr><tr><td class="pname"><code>queue</code><i class="lab">~</i></td><td class="ptype"><code>Queue</code></td><td class="pdef"><code class="dflt">min_rtt.queue</code></td><td class="pdoc">slots added to every estimate, <code>Root(4)</code> in the preset</td></tr><tr><td class="pname"><code>tolerance</code><i class="lab">~</i></td><td class="ptype"><code>Double</code></td><td class="pdef"><code class="dflt">min_rtt.tolerance</code></td><td class="pdoc">how much slower than the fastest call a call may be, <code>2.0</code> in the preset</td></tr><tr><td class="pname"><code>probe</code><i class="lab">~</i></td><td class="ptype"><code>Int32</code></td><td class="pdef"><code class="dflt">min_rtt.probe</code></td><td class="pdoc">calls between probes of the fastest time, <code>1000</code> in the preset; <code>0</code> never probes</td></tr><tr><td class="pname"><code>backoff</code><i class="lab">~</i></td><td class="ptype"><code>Double</code></td><td class="pdef"><code class="dflt">min_rtt.backoff</code></td><td class="pdoc">the share of the limit kept after a drop, <code>0.9</code> in the preset</td></tr></tbody></table>
+  <table class="params"><thead><tr><th>parameter</th><th>type</th><th>default</th><th>what it is</th></tr></thead><tbody><tr><td class="pname"><code>initial</code><i class="lab">~</i></td><td class="ptype"><code>Int32</code></td><td class="pdef"><code class="dflt">min_rtt.initial</code></td><td class="pdoc"></td></tr><tr><td class="pname"><code>min</code><i class="lab">~</i></td><td class="ptype"><code>Int32</code></td><td class="pdef"><code class="dflt">min_rtt.min</code></td><td class="pdoc"></td></tr><tr><td class="pname"><code>max</code><i class="lab">~</i></td><td class="ptype"><code>Int32</code></td><td class="pdef"><code class="dflt">min_rtt.max</code></td><td class="pdoc"></td></tr><tr><td class="pname"><code>smoothing</code><i class="lab">~</i></td><td class="ptype"><code>Double</code></td><td class="pdef"><code class="dflt">min_rtt.smoothing</code></td><td class="pdoc"></td></tr><tr><td class="pname"><code>queue</code><i class="lab">~</i></td><td class="ptype"><code>Queue</code></td><td class="pdef"><code class="dflt">min_rtt.queue</code></td><td class="pdoc"></td></tr><tr><td class="pname"><code>tolerance</code><i class="lab">~</i></td><td class="ptype"><code>Double</code></td><td class="pdef"><code class="dflt">min_rtt.tolerance</code></td><td class="pdoc"></td></tr><tr><td class="pname"><code>probe</code><i class="lab">~</i></td><td class="ptype"><code>Int32</code></td><td class="pdef"><code class="dflt">min_rtt.probe</code></td><td class="pdoc"></td></tr><tr><td class="pname"><code>backoff</code><i class="lab">~</i></td><td class="ptype"><code>Double</code></td><td class="pdef"><code class="dflt">min_rtt.backoff</code></td><td class="pdoc"></td></tr></tbody></table>
+</article>
+
+<article class="fn" id="MinRtt-resolve" data-name="minrtt::resolve">
+  <div class="fn__sig"><code><span class="kw">pub</span> <span class="kw">fn</span> <span class="ty">MinRtt</span>::resolve(base~ : <span class="ty">MinRtt</span> = min_rtt,&#8203; initial? : <span class="ty">Int32</span>,&#8203; min? : <span class="ty">Int32</span>,&#8203; max? : <span class="ty">Int32</span>,&#8203; smoothing? : <span class="ty">Double</span>,&#8203; queue? : <span class="ty">Queue</span>,&#8203; tolerance? : <span class="ty">Double</span>,&#8203; probe? : <span class="ty">Int32</span>,&#8203; backoff? : <span class="ty">Double</span>,&#8203; wins~ : <span class="ty">@moonknob.<span class="ty">Wins</span></span> = <span class="ty">Extra</span>,&#8203; clash~ : <span class="ty">@moonknob.<span class="ty">OnClash</span></span>[<span class="ty">MinRtt</span>] = <span class="ty">Ignore</span>,&#8203; loc~ : <span class="ty">SourceLoc</span>) -&gt; <span class="ty">MinRtt</span></code></div>
+  <div class="fn__doc"><p>Resolve a base <code>MinRtt</code> policy against flat overrides using <code>@moonknob</code>.</p></div>
+  <table class="params"><thead><tr><th>parameter</th><th>type</th><th>default</th><th>what it is</th></tr></thead><tbody><tr><td class="pname"><code>base</code><i class="lab">~</i></td><td class="ptype"><code>MinRtt</code></td><td class="pdef"><code class="dflt">min_rtt</code></td><td class="pdoc"></td></tr><tr><td class="pname"><code>initial?</code></td><td class="ptype"><code>Int32</code></td><td class="pdef">—</td><td class="pdoc"></td></tr><tr><td class="pname"><code>min?</code></td><td class="ptype"><code>Int32</code></td><td class="pdef">—</td><td class="pdoc"></td></tr><tr><td class="pname"><code>max?</code></td><td class="ptype"><code>Int32</code></td><td class="pdef">—</td><td class="pdoc"></td></tr><tr><td class="pname"><code>smoothing?</code></td><td class="ptype"><code>Double</code></td><td class="pdef">—</td><td class="pdoc"></td></tr><tr><td class="pname"><code>queue?</code></td><td class="ptype"><code>Queue</code></td><td class="pdef">—</td><td class="pdoc"></td></tr><tr><td class="pname"><code>tolerance?</code></td><td class="ptype"><code>Double</code></td><td class="pdef">—</td><td class="pdoc"></td></tr><tr><td class="pname"><code>probe?</code></td><td class="ptype"><code>Int32</code></td><td class="pdef">—</td><td class="pdoc"></td></tr><tr><td class="pname"><code>backoff?</code></td><td class="ptype"><code>Double</code></td><td class="pdef">—</td><td class="pdoc"></td></tr><tr><td class="pname"><code>wins</code><i class="lab">~</i></td><td class="ptype"><code>@moonknob.Wins</code></td><td class="pdef"><code class="dflt">Extra</code></td><td class="pdoc"></td></tr><tr><td class="pname"><code>clash</code><i class="lab">~</i></td><td class="ptype"><code>@moonknob.OnClash[MinRtt]</code></td><td class="pdef"><code class="dflt">Ignore</code></td><td class="pdoc"></td></tr><tr><td class="pname"><code>loc</code><i class="lab">~</i></td><td class="ptype"><code>SourceLoc</code></td><td class="pdef">—</td><td class="pdoc"></td></tr></tbody></table>
 </article>
 </div>
 </article>
@@ -1046,6 +1232,15 @@ drop ×= (size - working) / size</pre>
 <div class="api__doc"><p>How many slots a <a class="ref" href="#MinRtt"><code>MinRtt</code></a> rule adds on top of each estimate.</p></div>
 <ul class="variants"><li><code>Root(Int32)</code></li><li><code>Fixed(Int32)</code></li></ul>
 </article>
+<article class="api" id="QuotaSnapshot" data-name="quotasnapshot">
+<header class="api__head">
+  <h3 class="api__name">QuotaSnapshot</h3>
+  <span class="chip chip--kind">struct</span>
+  <span class="api__derived">derives Debug, Eq</span>
+</header>
+<div class="api__doc"><p>Quota snapshot aligned with the IETF HTTP <code>RateLimit</code> header fields draft.</p></div>
+<table class="params"><thead><tr><th>field</th><th>type</th><th>what it is</th></tr></thead><tbody><tr><td class="pname"><code>limit</code></td><td class="ptype"><code>Int32</code></td><td class="pdoc">Maximum requests allowed in the burst or window.</td></tr><tr><td class="pname"><code>remaining</code></td><td class="ptype"><code>Int32</code></td><td class="pdoc">Remaining requests immediately available.</td></tr><tr><td class="pname"><code>reset_after</code></td><td class="ptype"><code>@moondate.Span</code></td><td class="pdoc">Duration until full quota is restored.</td></tr><tr><td class="pname"><code>retry_after</code></td><td class="ptype"><code>@moondate.Span</code></td><td class="pdoc">Duration until the next request is admitted (<code>0</code> when <code>remaining &gt; 0</code>).</td></tr></tbody></table>
+</article>
 <article class="api" id="Rule" data-name="rule">
 <header class="api__head">
   <h3 class="api__name">Rule</h3>
@@ -1093,6 +1288,18 @@ drop ×= (size - working) / size</pre>
   <table class="params"><thead><tr><th>parameter</th><th>type</th><th>default</th><th>what it is</th></tr></thead><tbody><tr><td class="pname"><code>base</code></td><td class="ptype"><code>@moondate.Span</code></td><td class="pdef">—</td><td class="pdoc"></td></tr><tr><td class="pname"><code>cap</code><i class="lab">~</i></td><td class="ptype"><code>@moondate.Span</code></td><td class="pdef"><code class="dflt">@moondate.Span::new(seconds=60L</code></td><td class="pdoc"></td></tr></tbody></table>
 </article>
 
+<article class="fn" id="Schedule-fixed" data-name="schedule::fixed">
+  <div class="fn__sig"><code><span class="kw">pub</span> <span class="kw">fn</span>[<span class="ty">In</span>] <span class="ty">Schedule</span>::fixed(interval : <span class="ty">@moondate.<span class="ty">Span</span></span>) -&gt; <span class="ty">Schedule</span>[<span class="ty">In</span>,&#8203; <span class="ty">Int32</span>]</code></div>
+  <div class="fn__doc"><p>Continues forever on a fixed wall-clock cadence anchored at <code>start(now~)</code>, compensating for execution time so slow steps do not drift the schedule.</p></div>
+  <table class="params"><thead><tr><th>parameter</th><th>type</th><th>default</th><th>what it is</th></tr></thead><tbody><tr><td class="pname"><code>interval</code></td><td class="ptype"><code>@moondate.Span</code></td><td class="pdef">—</td><td class="pdoc"></td></tr></tbody></table>
+</article>
+
+<article class="fn" id="Schedule-fold" data-name="schedule::fold">
+  <div class="fn__sig"><code><span class="kw">pub</span> <span class="kw">fn</span>[<span class="ty">In</span>,&#8203; <span class="ty">Out</span>,&#8203; <span class="ty">Acc</span>] <span class="ty">Schedule</span>::fold(self : <span class="ty">Schedule</span>[<span class="ty">In</span>,&#8203; <span class="ty">Out</span>],&#8203; init : <span class="ty">Acc</span>,&#8203; f : (<span class="ty">Acc</span>,&#8203; <span class="ty">Out</span>) -&gt; <span class="ty">Acc</span>) -&gt; <span class="ty">Schedule</span>[<span class="ty">In</span>,&#8203; <span class="ty">Acc</span>]</code></div>
+  <div class="fn__doc"><p>Folds each emitted output into an accumulator state starting from <code>init</code>.</p></div>
+  <table class="params"><thead><tr><th>parameter</th><th>type</th><th>default</th><th>what it is</th></tr></thead><tbody><tr><td class="pname"><code>init</code></td><td class="ptype"><code>Acc</code></td><td class="pdef">—</td><td class="pdoc"></td></tr><tr><td class="pname"><code>f</code></td><td class="ptype"><code>(Acc, Out) -&gt; Acc</code></td><td class="pdef">—</td><td class="pdoc"></td></tr></tbody></table>
+</article>
+
 <article class="fn" id="Schedule-forever" data-name="schedule::forever">
   <div class="fn__sig"><code><span class="kw">pub</span> <span class="kw">fn</span>[<span class="ty">In</span>] <span class="ty">Schedule</span>::forever() -&gt; <span class="ty">Schedule</span>[<span class="ty">In</span>,&#8203; <span class="ty">Int32</span>]</code></div>
   <div class="fn__doc"><p>Continues forever with zero delay, outputting the 0-based attempt index.</p></div>
@@ -1115,6 +1322,12 @@ drop ×= (size - working) / size</pre>
   <div class="fn__sig"><code><span class="kw">pub</span> <span class="kw">fn</span>[<span class="ty">In</span>,&#8203; <span class="ty">Out</span>] <span class="ty">Schedule</span>::max_elapsed(self : <span class="ty">Schedule</span>[<span class="ty">In</span>,&#8203; <span class="ty">Out</span>],&#8203; limit : <span class="ty">@moondate.<span class="ty">Span</span></span>) -&gt; <span class="ty">Schedule</span>[<span class="ty">In</span>,&#8203; <span class="ty">Out</span>]</code></div>
   <div class="fn__doc"><p>Stops once total elapsed time since <code>start(now~)</code> reaches <code>limit</code>.</p></div>
   <table class="params"><thead><tr><th>parameter</th><th>type</th><th>default</th><th>what it is</th></tr></thead><tbody><tr><td class="pname"><code>limit</code></td><td class="ptype"><code>@moondate.Span</code></td><td class="pdef">—</td><td class="pdoc"></td></tr></tbody></table>
+</article>
+
+<article class="fn" id="Schedule-modify_delay" data-name="schedule::modify_delay">
+  <div class="fn__sig"><code><span class="kw">pub</span> <span class="kw">fn</span>[<span class="ty">In</span>,&#8203; <span class="ty">Out</span>] <span class="ty">Schedule</span>::modify_delay(self : <span class="ty">Schedule</span>[<span class="ty">In</span>,&#8203; <span class="ty">Out</span>],&#8203; f : (<span class="ty">In</span>,&#8203; <span class="ty">@moondate.<span class="ty">Span</span></span>) -&gt; <span class="ty">@moondate.<span class="ty">Span</span></span>) -&gt; <span class="ty">Schedule</span>[<span class="ty">In</span>,&#8203; <span class="ty">Out</span>]</code></div>
+  <div class="fn__doc"><p>Dynamically adjusts each emitted delay using the current observation <code>input</code> and computed <code>delay</code>.</p></div>
+  <table class="params"><thead><tr><th>parameter</th><th>type</th><th>default</th><th>what it is</th></tr></thead><tbody><tr><td class="pname"><code>f</code></td><td class="ptype"><code>(In, @moondate.Span) -&gt; @moondate.Span</code></td><td class="pdef">—</td><td class="pdoc"></td></tr></tbody></table>
 </article>
 
 <article class="fn" id="Schedule-once" data-name="schedule::once">
@@ -1181,13 +1394,71 @@ drop ×= (size - working) / size</pre>
 </article>
 </div>
 </article>
+<article class="api" id="StateBreaker" data-name="statebreaker">
+<header class="api__head">
+  <h3 class="api__name">StateBreaker</h3>
+  <span class="chip chip--kind">struct</span>
+  
+</header>
+<div class="api__doc"><p>Classic three-state circuit breaker (<code>Closed -&gt; Open -&gt; HalfOpen</code>) with count-based or time-based sliding window, failure-rate and slow-call-rate triggers, bounded half-open probes, and transition callbacks.</p></div>
+<p class="api__note">Held by the caller. Its fields are private; the methods below are the way in.</p>
+<div class="fns">
+
+<article class="fn" id="StateBreaker-allow" data-name="statebreaker::allow">
+  <div class="fn__sig"><code><span class="kw">pub</span> <span class="kw">fn</span> <span class="ty">StateBreaker</span>::allow(self : <span class="ty">StateBreaker</span>,&#8203; now : <span class="ty">Int64</span>) -&gt; <span class="ty">Bool</span></code></div>
+  <div class="fn__doc"><p>Ask permission to execute one call at <code>now</code>. Returns <code>true</code> if admitted.</p></div>
+  <table class="params"><thead><tr><th>parameter</th><th>type</th><th>default</th><th>what it is</th></tr></thead><tbody><tr><td class="pname"><code>now</code></td><td class="ptype"><code>Int64</code></td><td class="pdef">—</td><td class="pdoc"></td></tr></tbody></table>
+</article>
+
+<article class="fn" id="StateBreaker-new" data-name="statebreaker::new">
+  <div class="fn__sig"><code><span class="kw">pub</span> <span class="kw">fn</span> <span class="ty">StateBreaker</span>::new(config~ : <span class="ty">StateBreakerConfig</span> = state_breaker,&#8203; on_transition? : (<span class="ty">BreakerState</span>,&#8203; <span class="ty">BreakerState</span>) -&gt; <span class="ty">Unit</span>) -&gt; <span class="ty">StateBreaker</span></code></div>
+  <div class="fn__doc"><p>Construct a <a class="ref" href="#StateBreaker"><code>StateBreaker</code></a> starting in <code>Closed</code>.</p></div>
+  <table class="params"><thead><tr><th>parameter</th><th>type</th><th>default</th><th>what it is</th></tr></thead><tbody><tr><td class="pname"><code>config</code><i class="lab">~</i></td><td class="ptype"><code>StateBreakerConfig</code></td><td class="pdef"><code class="dflt">state_breaker</code></td><td class="pdoc"></td></tr><tr><td class="pname"><code>on_transition?</code></td><td class="ptype"><code>(BreakerState, BreakerState) -&gt; Unit</code></td><td class="pdef">—</td><td class="pdoc"></td></tr></tbody></table>
+</article>
+
+<article class="fn" id="StateBreaker-record" data-name="statebreaker::record">
+  <div class="fn__sig"><code><span class="kw">pub</span> <span class="kw">fn</span> <span class="ty">StateBreaker</span>::record(self : <span class="ty">StateBreaker</span>,&#8203; now : <span class="ty">Int64</span>,&#8203; duration : <span class="ty">@moondate.<span class="ty">Span</span></span>,&#8203; failed : <span class="ty">Bool</span>) -&gt; <span class="ty">Unit</span></code></div>
+  <div class="fn__doc"><p>Record a completed call outcome at <code>now</code> with its measured <code>duration</code>.</p></div>
+  <table class="params"><thead><tr><th>parameter</th><th>type</th><th>default</th><th>what it is</th></tr></thead><tbody><tr><td class="pname"><code>now</code></td><td class="ptype"><code>Int64</code></td><td class="pdef">—</td><td class="pdoc"></td></tr><tr><td class="pname"><code>duration</code></td><td class="ptype"><code>@moondate.Span</code></td><td class="pdef">—</td><td class="pdoc"></td></tr><tr><td class="pname"><code>failed</code></td><td class="ptype"><code>Bool</code></td><td class="pdef">—</td><td class="pdoc"></td></tr></tbody></table>
+</article>
+
+<article class="fn" id="StateBreaker-record_class" data-name="statebreaker::record_class">
+  <div class="fn__sig"><code><span class="kw">pub</span> <span class="kw">fn</span> <span class="ty">StateBreaker</span>::record_class(self : <span class="ty">StateBreaker</span>,&#8203; now : <span class="ty">Int64</span>,&#8203; duration : <span class="ty">@moondate.<span class="ty">Span</span></span>,&#8203; cls : <span class="ty">ErrorClass</span>) -&gt; <span class="ty">Unit</span></code></div>
+  <div class="fn__doc"><p>Record a completed call outcome using <a class="ref" href="#ErrorClass"><code>ErrorClass</code></a> (<code>Broken</code> trips; <code>Refused</code> and <code>Exceeded</code> do not count as service failures).</p></div>
+  <table class="params"><thead><tr><th>parameter</th><th>type</th><th>default</th><th>what it is</th></tr></thead><tbody><tr><td class="pname"><code>now</code></td><td class="ptype"><code>Int64</code></td><td class="pdef">—</td><td class="pdoc"></td></tr><tr><td class="pname"><code>duration</code></td><td class="ptype"><code>@moondate.Span</code></td><td class="pdef">—</td><td class="pdoc"></td></tr><tr><td class="pname"><code>cls</code></td><td class="ptype"><code>ErrorClass</code></td><td class="pdef">—</td><td class="pdoc"></td></tr></tbody></table>
+</article>
+
+<article class="fn" id="StateBreaker-state" data-name="statebreaker::state">
+  <div class="fn__sig"><code><span class="kw">pub</span> <span class="kw">fn</span> <span class="ty">StateBreaker</span>::state(self : <span class="ty">StateBreaker</span>,&#8203; now : <span class="ty">Int64</span>) -&gt; <span class="ty">BreakerState</span></code></div>
+  <div class="fn__doc"><p>Current state, advancing <code>Open -&gt; HalfOpen</code> if the cooldown has elapsed at <code>now</code>.</p></div>
+  <table class="params"><thead><tr><th>parameter</th><th>type</th><th>default</th><th>what it is</th></tr></thead><tbody><tr><td class="pname"><code>now</code></td><td class="ptype"><code>Int64</code></td><td class="pdef">—</td><td class="pdoc"></td></tr></tbody></table>
+</article>
+</div>
+</article>
+<article class="api" id="StateBreakerConfig" data-name="statebreakerconfig">
+<header class="api__head">
+  <h3 class="api__name">StateBreakerConfig</h3>
+  <span class="chip chip--kind">struct</span>
+  <span class="api__derived">derives Debug, Eq</span>
+</header>
+<div class="api__doc"><p>Configuration for <a class="ref" href="#StateBreaker"><code>StateBreaker</code></a> (resilience4j / gobreaker / Polly style).</p></div>
+<table class="params"><thead><tr><th>field</th><th>type</th><th>what it is</th></tr></thead><tbody><tr><td class="pname"><code>failure_rate</code></td><td class="ptype"><code>Double</code></td><td class="pdoc">Failure fraction in <code>(0, 1]</code> that trips <code>Closed -&gt; Open</code>.</td></tr><tr><td class="pname"><code>slow_call_rate</code></td><td class="ptype"><code>Double</code></td><td class="pdoc">Slow-call fraction in <code>(0, 1]</code> that trips <code>Closed -&gt; Open</code>.</td></tr><tr><td class="pname"><code>slow_call_duration</code></td><td class="ptype"><code>@moondate.Span</code></td><td class="pdoc">Calls taking at least this long count as slow (<code>0</code> disables slow-call detection).</td></tr><tr><td class="pname"><code>min_calls</code></td><td class="ptype"><code>Int32</code></td><td class="pdoc">Minimum recorded calls in the window before tripping is evaluated.</td></tr><tr><td class="pname"><code>window_size</code></td><td class="ptype"><code>Int32</code></td><td class="pdoc">Number of calls tracked when using the count-based sliding window.</td></tr><tr><td class="pname"><code>window_span</code></td><td class="ptype"><code>@moondate.Span</code></td><td class="pdoc">Duration of the time-based sliding window when <code>use_time_window</code> is true.</td></tr><tr><td class="pname"><code>use_time_window</code></td><td class="ptype"><code>Bool</code></td><td class="pdoc">When true, evaluate failure/slow rates over a time-based rolling window.</td></tr><tr><td class="pname"><code>open_wait</code></td><td class="ptype"><code>@moondate.Span</code></td><td class="pdoc">Cooldown duration spent in <code>Open</code> before transitioning to <code>HalfOpen</code>.</td></tr><tr><td class="pname"><code>half_open_permits</code></td><td class="ptype"><code>Int32</code></td><td class="pdoc">Exact number of probe calls allowed in <code>HalfOpen</code>.</td></tr></tbody></table>
+<div class="fns">
+
+<article class="fn" id="StateBreakerConfig-resolve" data-name="statebreakerconfig::resolve">
+  <div class="fn__sig"><code><span class="kw">pub</span> <span class="kw">fn</span> <span class="ty">StateBreakerConfig</span>::resolve(base~ : <span class="ty">StateBreakerConfig</span> = state_breaker,&#8203; failure_rate? : <span class="ty">Double</span>,&#8203; slow_call_rate? : <span class="ty">Double</span>,&#8203; slow_call_duration? : <span class="ty">@moondate.<span class="ty">Span</span></span>,&#8203; min_calls? : <span class="ty">Int32</span>,&#8203; window_size? : <span class="ty">Int32</span>,&#8203; window_span? : <span class="ty">@moondate.<span class="ty">Span</span></span>,&#8203; use_time_window? : <span class="ty">Bool</span>,&#8203; open_wait? : <span class="ty">@moondate.<span class="ty">Span</span></span>,&#8203; half_open_permits? : <span class="ty">Int32</span>,&#8203; wins~ : <span class="ty">@moonknob.<span class="ty">Wins</span></span> = <span class="ty">Extra</span>,&#8203; clash~ : <span class="ty">@moonknob.<span class="ty">OnClash</span></span>[<span class="ty">StateBreakerConfig</span>] = <span class="ty">Ignore</span>,&#8203; loc~ : <span class="ty">SourceLoc</span>) -&gt; <span class="ty">StateBreakerConfig</span></code></div>
+  <div class="fn__doc"><p>Resolve a <code>StateBreakerConfig</code> against flat overrides using <code>@moonknob</code>.</p></div>
+  <table class="params"><thead><tr><th>parameter</th><th>type</th><th>default</th><th>what it is</th></tr></thead><tbody><tr><td class="pname"><code>base</code><i class="lab">~</i></td><td class="ptype"><code>StateBreakerConfig</code></td><td class="pdef"><code class="dflt">state_breaker</code></td><td class="pdoc"></td></tr><tr><td class="pname"><code>failure_rate?</code></td><td class="ptype"><code>Double</code></td><td class="pdef">—</td><td class="pdoc"></td></tr><tr><td class="pname"><code>slow_call_rate?</code></td><td class="ptype"><code>Double</code></td><td class="pdef">—</td><td class="pdoc"></td></tr><tr><td class="pname"><code>slow_call_duration?</code></td><td class="ptype"><code>@moondate.Span</code></td><td class="pdef">—</td><td class="pdoc"></td></tr><tr><td class="pname"><code>min_calls?</code></td><td class="ptype"><code>Int32</code></td><td class="pdef">—</td><td class="pdoc"></td></tr><tr><td class="pname"><code>window_size?</code></td><td class="ptype"><code>Int32</code></td><td class="pdef">—</td><td class="pdoc"></td></tr><tr><td class="pname"><code>window_span?</code></td><td class="ptype"><code>@moondate.Span</code></td><td class="pdef">—</td><td class="pdoc"></td></tr><tr><td class="pname"><code>use_time_window?</code></td><td class="ptype"><code>Bool</code></td><td class="pdef">—</td><td class="pdoc"></td></tr><tr><td class="pname"><code>open_wait?</code></td><td class="ptype"><code>@moondate.Span</code></td><td class="pdef">—</td><td class="pdoc"></td></tr><tr><td class="pname"><code>half_open_permits?</code></td><td class="ptype"><code>Int32</code></td><td class="pdef">—</td><td class="pdoc"></td></tr><tr><td class="pname"><code>wins</code><i class="lab">~</i></td><td class="ptype"><code>@moonknob.Wins</code></td><td class="pdef"><code class="dflt">Extra</code></td><td class="pdoc"></td></tr><tr><td class="pname"><code>clash</code><i class="lab">~</i></td><td class="ptype"><code>@moonknob.OnClash[StateBreakerConfig]</code></td><td class="pdef"><code class="dflt">Ignore</code></td><td class="pdoc"></td></tr><tr><td class="pname"><code>loc</code><i class="lab">~</i></td><td class="ptype"><code>SourceLoc</code></td><td class="pdef">—</td><td class="pdoc"></td></tr></tbody></table>
+</article>
+</div>
+</article>
 <article class="api" id="Usage" data-name="usage">
 <header class="api__head">
   <h3 class="api__name">Usage</h3>
   <span class="chip chip--kind">struct</span>
   <span class="api__derived">derives Debug, Eq</span>
 </header>
-<div class="api__doc"><p>Where a <a class="ref" href="#Period"><code>Period</code></a> stands: when the open period started, if one is open, and how many events it has counted. This is the whole of a period's state, and what a store shared by several processes holds.</p></div>
+<div class="api__doc"><p>Where a <a class="ref" href="#Period"><code>Period</code></a> stands: when the open period started, if one is open, and how many events it has counted.</p></div>
 <table class="params"><thead><tr><th>field</th><th>type</th><th>what it is</th></tr></thead><tbody><tr><td class="pname"><code>start</code></td><td class="ptype"><code>Int64?</code></td><td class="pdoc">When the open period started on the caller's clock, <code>None</code> before the first event and after a period has closed.</td></tr><tr><td class="pname"><code>used</code></td><td class="ptype"><code>Int32</code></td><td class="pdoc">Events counted in the open period.</td></tr></tbody></table>
 </article>
 <article class="api" id="Vegas" data-name="vegas">
@@ -1197,15 +1468,20 @@ drop ×= (size - working) / size</pre>
   <span class="api__derived">derives Debug, Eq</span>
 </header>
 <div class="api__doc"><p>TCP Vegas carried over to requests: the shortest response time seen is the time with no queue, and how far a call's time is over it says how many calls are queued. A short queue grows the limit, a long one shrinks it.</p>
-<p>The thresholds scale with the limit: each is a multiple of the limit's decimal logarithm, rounded down and at least one, so a limit of 10 and one of 10 000 react in proportion.</p>
 <p>The preset is <a class="ref" href="#vegas"><code>vegas</code></a>. Build another with <a class="ref" href="#Vegas::new"><code>Vegas::new</code></a>, or update one in place with <code>{ ..vegas, smoothing: 0.5 }</code>.</p></div>
-<table class="params"><thead><tr><th>field</th><th>type</th><th>what it is</th></tr></thead><tbody><tr><td class="pname"><code>initial</code></td><td class="ptype"><code>Int32</code></td><td class="pdoc">The limit before any call has finished.</td></tr><tr><td class="pname"><code>max</code></td><td class="ptype"><code>Int32</code></td><td class="pdoc">The limit never goes over this.</td></tr><tr><td class="pname"><code>smoothing</code></td><td class="ptype"><code>Double</code></td><td class="pdoc">How far towards each new estimate the limit moves, from 0 to 1.</td></tr><tr><td class="pname"><code>alpha</code></td><td class="ptype"><code>Int32</code></td><td class="pdoc">Under this many queued calls, times the logarithm, the limit grows by one step.</td></tr><tr><td class="pname"><code>beta</code></td><td class="ptype"><code>Int32</code></td><td class="pdoc">Over this many queued calls, times the logarithm, the limit shrinks by one step.</td></tr><tr><td class="pname"><code>threshold</code></td><td class="ptype"><code>Int32</code></td><td class="pdoc">At or under this many queued calls, times the logarithm, the limit grows by <code>beta</code> at once.</td></tr><tr><td class="pname"><code>step</code></td><td class="ptype"><code>Int32</code></td><td class="pdoc">How much one step moves the limit, times the logarithm.</td></tr><tr><td class="pname"><code>probe</code></td><td class="ptype"><code>Int32</code></td><td class="pdoc">The time with no queue is measured again after about this many calls per unit of limit, so a slower backend raises the floor it is judged against.</td></tr></tbody></table>
+<table class="params"><thead><tr><th>field</th><th>type</th><th>what it is</th></tr></thead><tbody><tr><td class="pname"><code>initial</code></td><td class="ptype"><code>Int32</code></td><td class="pdoc">The limit before any call has finished.</td></tr><tr><td class="pname"><code>max</code></td><td class="ptype"><code>Int32</code></td><td class="pdoc">The limit never goes over this.</td></tr><tr><td class="pname"><code>smoothing</code></td><td class="ptype"><code>Double</code></td><td class="pdoc">How far towards each new estimate the limit moves, from 0 to 1.</td></tr><tr><td class="pname"><code>alpha</code></td><td class="ptype"><code>Int32</code></td><td class="pdoc">Under this many queued calls, times the logarithm, the limit grows by one step.</td></tr><tr><td class="pname"><code>beta</code></td><td class="ptype"><code>Int32</code></td><td class="pdoc">Over this many queued calls, times the logarithm, the limit shrinks by one step.</td></tr><tr><td class="pname"><code>threshold</code></td><td class="ptype"><code>Int32</code></td><td class="pdoc">At or under this many queued calls, times the logarithm, the limit grows by <code>beta</code> at once.</td></tr><tr><td class="pname"><code>step</code></td><td class="ptype"><code>Int32</code></td><td class="pdoc">How much one step moves the limit, times the logarithm.</td></tr><tr><td class="pname"><code>probe</code></td><td class="ptype"><code>Int32</code></td><td class="pdoc">Calls per unit of limit between measurements of the no-queue time.</td></tr></tbody></table>
 <div class="fns">
 
 <article class="fn" id="Vegas-new" data-name="vegas::new">
   <div class="fn__sig"><code><span class="kw">pub</span> <span class="kw">fn</span> <span class="ty">Vegas</span>::new(initial~ : <span class="ty">Int32</span> = vegas.initial,&#8203; max~ : <span class="ty">Int32</span> = vegas.max,&#8203; smoothing~ : <span class="ty">Double</span> = vegas.smoothing,&#8203; alpha~ : <span class="ty">Int32</span> = vegas.alpha,&#8203; beta~ : <span class="ty">Int32</span> = vegas.beta,&#8203; threshold~ : <span class="ty">Int32</span> = vegas.threshold,&#8203; step~ : <span class="ty">Int32</span> = vegas.step,&#8203; probe~ : <span class="ty">Int32</span> = vegas.probe) -&gt; <span class="ty">Vegas</span></code></div>
   <div class="fn__doc"><p>A rule by name, every knob with the preset's value.</p></div>
-  <table class="params"><thead><tr><th>parameter</th><th>type</th><th>default</th><th>what it is</th></tr></thead><tbody><tr><td class="pname"><code>initial</code><i class="lab">~</i></td><td class="ptype"><code>Int32</code></td><td class="pdef"><code class="dflt">vegas.initial</code></td><td class="pdoc">the limit before any call has finished, <code>20</code> in the preset</td></tr><tr><td class="pname"><code>max</code><i class="lab">~</i></td><td class="ptype"><code>Int32</code></td><td class="pdef"><code class="dflt">vegas.max</code></td><td class="pdoc">the most the limit goes to, <code>1000</code> in the preset</td></tr><tr><td class="pname"><code>smoothing</code><i class="lab">~</i></td><td class="ptype"><code>Double</code></td><td class="pdef"><code class="dflt">vegas.smoothing</code></td><td class="pdoc">how far towards each new estimate the limit moves, <code>1.0</code> in the preset</td></tr><tr><td class="pname"><code>alpha</code><i class="lab">~</i></td><td class="ptype"><code>Int32</code></td><td class="pdef"><code class="dflt">vegas.alpha</code></td><td class="pdoc">queued calls under which the limit grows a step, times the logarithm, <code>3</code> in the preset</td></tr><tr><td class="pname"><code>beta</code><i class="lab">~</i></td><td class="ptype"><code>Int32</code></td><td class="pdef"><code class="dflt">vegas.beta</code></td><td class="pdoc">queued calls over which the limit shrinks a step, times the logarithm, <code>6</code> in the preset</td></tr><tr><td class="pname"><code>threshold</code><i class="lab">~</i></td><td class="ptype"><code>Int32</code></td><td class="pdef"><code class="dflt">vegas.threshold</code></td><td class="pdoc">queued calls at or under which the limit grows by <code>beta</code>, times the logarithm, <code>1</code> in the preset</td></tr><tr><td class="pname"><code>step</code><i class="lab">~</i></td><td class="ptype"><code>Int32</code></td><td class="pdef"><code class="dflt">vegas.step</code></td><td class="pdoc">one step, times the logarithm, <code>1</code> in the preset</td></tr><tr><td class="pname"><code>probe</code><i class="lab">~</i></td><td class="ptype"><code>Int32</code></td><td class="pdef"><code class="dflt">vegas.probe</code></td><td class="pdoc">calls per unit of limit between measurements of the no-queue time, <code>30</code> in the preset</td></tr></tbody></table>
+  <table class="params"><thead><tr><th>parameter</th><th>type</th><th>default</th><th>what it is</th></tr></thead><tbody><tr><td class="pname"><code>initial</code><i class="lab">~</i></td><td class="ptype"><code>Int32</code></td><td class="pdef"><code class="dflt">vegas.initial</code></td><td class="pdoc"></td></tr><tr><td class="pname"><code>max</code><i class="lab">~</i></td><td class="ptype"><code>Int32</code></td><td class="pdef"><code class="dflt">vegas.max</code></td><td class="pdoc"></td></tr><tr><td class="pname"><code>smoothing</code><i class="lab">~</i></td><td class="ptype"><code>Double</code></td><td class="pdef"><code class="dflt">vegas.smoothing</code></td><td class="pdoc"></td></tr><tr><td class="pname"><code>alpha</code><i class="lab">~</i></td><td class="ptype"><code>Int32</code></td><td class="pdef"><code class="dflt">vegas.alpha</code></td><td class="pdoc"></td></tr><tr><td class="pname"><code>beta</code><i class="lab">~</i></td><td class="ptype"><code>Int32</code></td><td class="pdef"><code class="dflt">vegas.beta</code></td><td class="pdoc"></td></tr><tr><td class="pname"><code>threshold</code><i class="lab">~</i></td><td class="ptype"><code>Int32</code></td><td class="pdef"><code class="dflt">vegas.threshold</code></td><td class="pdoc"></td></tr><tr><td class="pname"><code>step</code><i class="lab">~</i></td><td class="ptype"><code>Int32</code></td><td class="pdef"><code class="dflt">vegas.step</code></td><td class="pdoc"></td></tr><tr><td class="pname"><code>probe</code><i class="lab">~</i></td><td class="ptype"><code>Int32</code></td><td class="pdef"><code class="dflt">vegas.probe</code></td><td class="pdoc"></td></tr></tbody></table>
+</article>
+
+<article class="fn" id="Vegas-resolve" data-name="vegas::resolve">
+  <div class="fn__sig"><code><span class="kw">pub</span> <span class="kw">fn</span> <span class="ty">Vegas</span>::resolve(base~ : <span class="ty">Vegas</span> = vegas,&#8203; initial? : <span class="ty">Int32</span>,&#8203; max? : <span class="ty">Int32</span>,&#8203; smoothing? : <span class="ty">Double</span>,&#8203; alpha? : <span class="ty">Int32</span>,&#8203; beta? : <span class="ty">Int32</span>,&#8203; threshold? : <span class="ty">Int32</span>,&#8203; step? : <span class="ty">Int32</span>,&#8203; probe? : <span class="ty">Int32</span>,&#8203; wins~ : <span class="ty">@moonknob.<span class="ty">Wins</span></span> = <span class="ty">Extra</span>,&#8203; clash~ : <span class="ty">@moonknob.<span class="ty">OnClash</span></span>[<span class="ty">Vegas</span>] = <span class="ty">Ignore</span>,&#8203; loc~ : <span class="ty">SourceLoc</span>) -&gt; <span class="ty">Vegas</span></code></div>
+  <div class="fn__doc"><p>Resolve a base <code>Vegas</code> policy against flat overrides using <code>@moonknob</code>.</p></div>
+  <table class="params"><thead><tr><th>parameter</th><th>type</th><th>default</th><th>what it is</th></tr></thead><tbody><tr><td class="pname"><code>base</code><i class="lab">~</i></td><td class="ptype"><code>Vegas</code></td><td class="pdef"><code class="dflt">vegas</code></td><td class="pdoc"></td></tr><tr><td class="pname"><code>initial?</code></td><td class="ptype"><code>Int32</code></td><td class="pdef">—</td><td class="pdoc"></td></tr><tr><td class="pname"><code>max?</code></td><td class="ptype"><code>Int32</code></td><td class="pdef">—</td><td class="pdoc"></td></tr><tr><td class="pname"><code>smoothing?</code></td><td class="ptype"><code>Double</code></td><td class="pdef">—</td><td class="pdoc"></td></tr><tr><td class="pname"><code>alpha?</code></td><td class="ptype"><code>Int32</code></td><td class="pdef">—</td><td class="pdoc"></td></tr><tr><td class="pname"><code>beta?</code></td><td class="ptype"><code>Int32</code></td><td class="pdef">—</td><td class="pdoc"></td></tr><tr><td class="pname"><code>threshold?</code></td><td class="ptype"><code>Int32</code></td><td class="pdef">—</td><td class="pdoc"></td></tr><tr><td class="pname"><code>step?</code></td><td class="ptype"><code>Int32</code></td><td class="pdef">—</td><td class="pdoc"></td></tr><tr><td class="pname"><code>probe?</code></td><td class="ptype"><code>Int32</code></td><td class="pdef">—</td><td class="pdoc"></td></tr><tr><td class="pname"><code>wins</code><i class="lab">~</i></td><td class="ptype"><code>@moonknob.Wins</code></td><td class="pdef"><code class="dflt">Extra</code></td><td class="pdoc"></td></tr><tr><td class="pname"><code>clash</code><i class="lab">~</i></td><td class="ptype"><code>@moonknob.OnClash[Vegas]</code></td><td class="pdef"><code class="dflt">Ignore</code></td><td class="pdoc"></td></tr><tr><td class="pname"><code>loc</code><i class="lab">~</i></td><td class="ptype"><code>SourceLoc</code></td><td class="pdef">—</td><td class="pdoc"></td></tr></tbody></table>
 </article>
 </div>
 </article>
@@ -1214,7 +1490,7 @@ drop ×= (size - working) / size</pre>
 </div>
 
 <footer class="foot shell">
-  <span>moonward 0.4.1</span>
+  <span>moonward 0.5.0</span>
   <span>Apache-2.0</span>
   <a href="https://github.com/moonbitstack/moonward">GitHub</a>
   <a href="https://mooncakes.io/docs/moonbitstack/moonward">mooncakes</a>

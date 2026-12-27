@@ -2,14 +2,22 @@
 package "moonbitstack/moonward/async"
 
 import {
+  "moonbitlang/async/semaphore",
+  "moonbitlang/core/debug",
+  "moonbitlang/core/ref",
   "moonbitstack/moondate",
+  "moonbitstack/moonknob",
   "moonbitstack/moonward",
 }
 
 // Values
+pub async fn[R] hedge(async (Int32) -> R, (Error) -> @moonward.ErrorClass, hedge_delay? : @moondate.Span, max_hedges? : Int32, now? : () -> Int64, budget? : HedgeBudget) -> R
+
 pub async fn[R] retry(@moonward.Backoff, async () -> R, (Error) -> @moonward.ErrorClass, random? : (Int32) -> Double, sleep? : async (@moondate.Span) -> Unit) -> R
 
 pub async fn[R, Out] retry_schedule(@moonward.Schedule[@moonward.ErrorClass, Out], now~ : () -> Int64, async () -> R, (Error) -> @moonward.ErrorClass, random? : (Int32) -> Double, sleep? : async (@moondate.Span) -> Unit) -> R
+
+pub let ward_config : WardConfig
 
 pub async fn[R] with_deadline(@moonward.Deadline, now~ : () -> Int64, async () -> R) -> R?
 
@@ -18,11 +26,74 @@ pub async fn[R] with_deadline(@moonward.Deadline, now~ : () -> Int64, async () -
 // Types and methods
 pub struct AsyncGate {
   inner : @moonward.Gate
+  max_waiters : Int32
+  max_wait : @moondate.Span
+  mut waiters : Int32
+  queue : Array[@semaphore.Semaphore]
 }
 pub fn AsyncGate::flying(Self) -> Int32
 pub fn AsyncGate::limit(Self) -> Int32
-pub fn AsyncGate::new(Int32) -> Self
+pub fn AsyncGate::new(Int32, max_waiters? : Int32, max_wait? : @moondate.Span) -> Self
 pub async fn[R] AsyncGate::try_with_permit(Self, async () -> R) -> R?
+pub fn AsyncGate::waiting(Self) -> Int32
+pub async fn[R] AsyncGate::with_permit(Self, async () -> R, max_wait? : @moondate.Span) -> R?
+
+pub struct AsyncLimiter {
+  inner : @moonward.Limiter
+}
+pub fn AsyncLimiter::flying(Self) -> Int32
+pub fn AsyncLimiter::limit(Self) -> Int32
+pub fn AsyncLimiter::new(@moonward.Limiter) -> Self
+pub async fn[R] AsyncLimiter::with_lease(Self, now~ : () -> Int64, async () -> R, classify? : (Error) -> @moonward.ErrorClass) -> R?
+
+pub struct BatchGather[Req, Res] {
+  max_batch : Int32
+  linger : @moondate.Span
+  dispatch : async (Array[Req]) -> Array[Res]
+  pending : Array[(Req, @semaphore.Semaphore, @ref.Ref[Result[Res, Error]?])]
+  mut flushing : Bool
+}
+pub fn[Req, Res] BatchGather::new(async (Array[Req]) -> Array[Res], max_batch? : Int32, linger? : @moondate.Span) -> Self[Req, Res]
+pub fn[Req, Res] BatchGather::pending_count(Self[Req, Res]) -> Int32
+pub async fn[Req, Res] BatchGather::submit(Self[Req, Res], Req) -> Res
+
+pub struct HedgeBudget {
+  bucket : @moonward.Bucket
+  min_tokens : Double
+}
+pub fn HedgeBudget::allow(Self, Int64) -> Bool
+pub fn HedgeBudget::new(rate? : Double, burst? : Double, now? : Int64) -> Self
+pub fn HedgeBudget::tokens(Self, Int64) -> Double
+
+#derive(Eq, @debug.Debug)
+pub(all) struct WardConfig {
+  timeout : @moondate.Span
+  concurrency : Int32
+  max_waiters : Int32
+  hedge_delay : @moondate.Span
+  attempts : Int32
+}
+pub fn WardConfig::equal(Self, Self) -> Bool
+pub fn WardConfig::not_equal(Self, Self) -> Bool
+#callsite(autofill(loc))
+pub fn WardConfig::resolve(base? : Self, timeout? : @moondate.Span, concurrency? : Int32, max_waiters? : Int32, hedge_delay? : @moondate.Span, attempts? : Int32, wins? : @moonknob.Wins, clash? : @moonknob.OnClash[Self], loc~ : SourceLoc) -> Self
+pub fn WardConfig::to_repr(Self) -> @debug.Repr
+
+pub struct WardLayer[Req, Res] {
+  run : async (Req) -> Res
+}
+pub async fn[Req, Res] WardLayer::call(Self[Req, Res], Req) -> Res
+pub fn[Req, Res] WardLayer::new(async (Req) -> Res) -> Self[Req, Res]
+pub fn[Req, Res] WardLayer::with_breaker(Self[Req, Res], @moonward.Breaker, now~ : () -> Int64, roll? : () -> Double, classify? : (Error) -> @moonward.ErrorClass) -> Self[Req, Res]
+pub fn[Req, Res] WardLayer::with_deadline(Self[Req, Res], @moondate.Span, now~ : () -> Int64) -> Self[Req, Res]
+pub fn[Req, Res] WardLayer::with_fallback(Self[Req, Res], (Req, Error) -> Res) -> Self[Req, Res]
+pub fn[Req, Res] WardLayer::with_gate(Self[Req, Res], AsyncGate) -> Self[Req, Res]
+pub fn[Req, Res] WardLayer::with_hedge(Self[Req, Res], (Error) -> @moonward.ErrorClass, hedge_delay? : @moondate.Span, max_hedges? : Int32, now? : () -> Int64, budget? : HedgeBudget) -> Self[Req, Res]
+pub fn[Req, Res] WardLayer::with_limiter(Self[Req, Res], AsyncLimiter, now~ : () -> Int64, classify? : (Error) -> @moonward.ErrorClass) -> Self[Req, Res]
+pub fn[Req, Res] WardLayer::with_permit(Self[Req, Res], &@moonward.Permit, now~ : () -> Int64) -> Self[Req, Res]
+pub fn[Req, Res] WardLayer::with_retry(Self[Req, Res], @moonward.Backoff, (Error) -> @moonward.ErrorClass, random? : (Int32) -> Double, sleep? : async (@moondate.Span) -> Unit) -> Self[Req, Res]
+pub fn[Req, Res] WardLayer::with_shedder(Self[Req, Res], @moonward.Shedder, now~ : () -> Int64, cpu~ : () -> Int32) -> Self[Req, Res]
+pub fn[Req, Res] WardLayer::with_state_breaker(Self[Req, Res], @moonward.StateBreaker, now~ : () -> Int64, classify? : (Error) -> @moonward.ErrorClass) -> Self[Req, Res]
 
 // Type aliases
 
